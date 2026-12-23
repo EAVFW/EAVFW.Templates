@@ -6,7 +6,19 @@ const withTM = require('next-transpile-modules')((env.NEXT_TRANSPILE_MODULES||''
 //console.log(withTM);
 
 //console.log(env);
+// Dev: the browser talks to this server only; API and auth are proxied to the portal.
+const isDev = env.NODE_ENV !== "production";
+const portalUrl = isDev && /^https?:/.test(env.NEXT_PUBLIC_BASE_URL || '') ? env.NEXT_PUBLIC_BASE_URL.replace(/\/$/, '') : null;
+const proxied = ['api', '.auth', 'config', 'connect', 'callback'];
+// Dev: run @eavfw/* straight from a local checkout of the framework.
+const localPackages = isDev && env.EAVFW_PACKAGES;
+
 module.exports = {
+    ...(portalUrl && {
+        skipTrailingSlashRedirect: true,
+        rewrites: async () => ({ beforeFiles: proxied.map(p => ({ source: `/${p}/:path*`, destination: `${portalUrl}/${p}/:path*` })) }),
+    }),
+    ...(localPackages && { experimental: { externalDir: true } }),
     basePath: env.BUILD_BASE_PATH === '/' ? '' : env.BUILD_BASE_PATH,
     output: env.NODE_ENV === "production" ? 'export' : undefined,
     distDir: env.NODE_ENV === "production" ? 'wwwroot' : undefined,
@@ -15,7 +27,8 @@ module.exports = {
     env: {
         APPLICATION_INSIGHTS_NO_STATSBEAT: "1",
         ENV_DISABLE_STATSBEAT: "1",
-        NEXT_PUBLIC_BASE_PATH: env.BUILD_BASE_PATH
+        NEXT_PUBLIC_BASE_PATH: env.BUILD_BASE_PATH,
+        ...(portalUrl && { NEXT_PUBLIC_BASE_URL: '/', NEXT_PUBLIC_API_BASE_URL: '/api' })
     },
     compress: false,
     productionBrowserSourceMaps: true,
@@ -103,6 +116,13 @@ module.exports = {
         };
         config.module.rules.push(preprocessLoader);
 
+        if (localPackages) {
+            const nm = path.resolve(__dirname, '../../node_modules');
+            for (const dir of require('fs').readdirSync(localPackages)) {
+                config.resolve.alias[`@eavfw/${dir === 'nextjs' ? 'next' : dir}`] = path.join(localPackages, dir);
+            }
+            config.resolve.modules = [...(config.resolve.modules || ['node_modules']), nm];
+        }
 
         return config;
     },

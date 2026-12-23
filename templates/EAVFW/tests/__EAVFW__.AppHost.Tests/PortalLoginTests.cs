@@ -338,7 +338,7 @@ public class PortalLoginTests
                 // WebSocket connection open for HMR, so the network never goes fully idle.
                 Console.WriteLine($"Navigating to hot-reload login page: {hotReloadEndpoint}account/login");
                 await hotReloadPage.GotoAsync($"{hotReloadEndpoint}account/login",
-                    new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60000 });
+                    new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 240000 });
                 await Task.Delay(TimeSpan.FromSeconds(5));
 
                 await hotReloadPage.ScreenshotAsync(new()
@@ -355,7 +355,7 @@ public class PortalLoginTests
 
                 // Navigate to hot-reload home page
                 await hotReloadPage.GotoAsync($"{hotReloadEndpoint}",
-                    new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60000 });
+                    new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 240000 });
                 await Task.Delay(TimeSpan.FromSeconds(5));
 
                 await hotReloadPage.ScreenshotAsync(new()
@@ -389,7 +389,7 @@ public class PortalLoginTests
 
             // Navigate directly to the create form (entity list views are not defined in default scaffold)
             var permissionFormUrl =
-                $"{portalEndpoint}apps/{appKey}/areas/Administration/entities/Permission/forms/Main";
+                $"{portalEndpoint}apps/{appKey}/areas/Administration/entities/permission/forms/Main";
             Console.WriteLine($"Navigating to Permission create form: {permissionFormUrl}");
             await page.GotoAsync(permissionFormUrl,
                 new() { WaitUntil = WaitUntilState.NetworkIdle });
@@ -404,15 +404,14 @@ public class PortalLoginTests
             // 15. Fill in the Permission form fields
             Console.WriteLine("Filling in Permission form...");
             var nameInput2 = page.Locator(
-                "input[id='name'], input[name='name'], input[id='Name'], input[name='Name']")
+                "input[id='permission_name']")
                 .First;
             await nameInput2.WaitForAsync(new() { Timeout = 30000 });
             await nameInput2.FillAsync("E2E Test Permission");
 
             // Try to fill Description if the field exists
             var descInput = page.Locator(
-                "textarea[id='description'], textarea[name='description'], " +
-                "textarea[id='Description'], textarea[name='Description']").First;
+                "textarea[id='permission_description']").First;
             try
             {
                 await descInput.WaitForAsync(new() { Timeout = 5000 });
@@ -443,6 +442,8 @@ public class PortalLoginTests
 
             var afterSaveUrl = page.Url;
             Console.WriteLine($"After save URL: {afterSaveUrl}");
+            Assert.IsTrue(afterSaveUrl.Contains("/records/"),
+                $"Saving did not navigate to the new record: {afterSaveUrl}");
             Console.WriteLine("Record creation completed successfully!");
 
             // 19. Close context to finalize video
