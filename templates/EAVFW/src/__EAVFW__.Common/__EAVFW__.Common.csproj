@@ -22,7 +22,7 @@
 <!--#endif -->
     </ItemGroup>
 
-    <ItemGroup Condition="$(RemoteEAVFramework) == 'false'">
+    <ItemGroup Condition="$(UseEAVFromNuget) == 'false'">
         <ProjectReference Include="$(LocalEAVFrameworkPath)\src\EAVFramework.csproj" />
 <!--#if (isPostgreSql) -->
         <ProjectReference Include="$(LocalEAVFrameworkPath)\providers\EAVFramework.PostgreSql\EAVFramework.PostgreSql.csproj" />
@@ -32,7 +32,7 @@
         <ProjectReference Include="$(LocalExternalpath)/EAVFW.Extensions.Infrastructure/src/EAVFW.Extensions.Infrastructure/EAVFW.Extensions.Infrastructure.csproj" />
     </ItemGroup>
 
-    <ItemGroup Condition="$(RemoteEAVFramework) != 'false'">
+    <ItemGroup Condition="$(UseEAVFromNuget) != 'false'">
         <PackageReference Include="EAVFramework" Version="$(EAVFrameworkVersion)" />
 <!--#if (isPostgreSql) -->
         <PackageReference Include="EAVFramework.PostgreSql" Version="$(EAVFrameworkVersion)" />
