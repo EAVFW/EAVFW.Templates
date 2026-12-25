@@ -21,7 +21,8 @@ module.exports = {
     ...(localPackages && { experimental: { externalDir: true } }),
     basePath: env.BUILD_BASE_PATH === '/' ? '' : env.BUILD_BASE_PATH,
     output: env.NODE_ENV === "production" ? 'export' : undefined,
-    distDir: env.NODE_ENV === "production" ? 'wwwroot' : undefined,
+    // The dev server has a folder of its own, because it empties it; the portal reads .next of the last build.
+    distDir: env.NODE_ENV === "production" ? 'wwwroot' : '.next-dev',
     trailingSlash: true,
     transpilePackages: (env.NEXT_TRANSPILE_MODULES || '').split(' '),
     env: {

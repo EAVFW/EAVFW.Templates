@@ -199,6 +199,9 @@ UpgradeLog*.htm
 *.mdf
 *.ldf
 
+# SQLite files
+.data/
+
 # Business Intelligence projects
 *.rdl.data
 *.bim.layout
@@ -249,6 +252,7 @@ logs/
 mail-setpassword.cmd
 
 .next
+.next-dev
 /apps/__EAVFW__.__MainApp__/wwwroot
 
 Directory.Build.Local.props
