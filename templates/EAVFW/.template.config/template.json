@@ -15,7 +15,7 @@
   "placeholderFilename": ".placeholder",
   "symbols": {
     "namespace": {
-      "description": "The namespace used for the solution, projects. If long, consider using --schemaName, otherwise its also used for database schema.",
+      "description": "The namespace used for the solution, projects.",
       "type": "parameter",
       "datatype": "text",
       "defaultValue": "EAVFW",
@@ -42,20 +42,37 @@
       "isRequired": true
     },
     "schemaName": {
+      "description": "The database schema of the app",
       "type": "parameter",
       "datatype": "text",
-      "isRequired": false
-    },
-    "schemaNameComputed": {
-      "type": "generated",
-      "generator": "coalesce",
+      "defaultValue": "dbo",
       "replaces": "__databaseSchema__",
       "FileRename": "__databaseSchema__",
-      "defaultValue": "dbo",
-      "parameters": {
-        "sourceVariableName": "schemaName",
-        "fallbackVariableName": "namespace"
-      }
+      "isRequired": false
+    },
+    "dataSource": {
+      "type": "parameter",
+      "description": "The database the app keeps its data in",
+      "datatype": "choice",
+      "choices": [
+        { "choice": "sqlserver", "description": "SQL Server" },
+        { "choice": "postgresql", "description": "PostgreSQL 18" },
+        { "choice": "sqlite", "description": "SQLite, a file" }
+      ],
+      "defaultValue": "sqlserver",
+      "isRequired": false
+    },
+    "isSqlServer": {
+      "type": "computed",
+      "value": "(dataSource == \"sqlserver\")"
+    },
+    "isPostgreSql": {
+      "type": "computed",
+      "value": "(dataSource == \"postgresql\")"
+    },
+    "isSqlite": {
+      "type": "computed",
+      "value": "(dataSource == \"sqlite\")"
     },
     "usersecretsid": {
       "type": "generated",

@@ -40,7 +40,8 @@ Scaffolds the complete solution structure: C# projects, manifest, models, busine
 | `--namespace` | `__EAVFW__` | `EAVFW` | Yes | Namespace for solution/projects. Also used for file renames. |
 | `--appName` | `__MainApp__` | `MainApp` | Yes | App name (e.g., "Portal"). Creates `{namespace}.{appName}` |
 | `--databaseName` | `__databaseName__` | `databaseName` | Yes | Database name for scripts and connection strings |
-| `--schemaName` | `__databaseSchema__` | Falls back to namespace | No | Database schema name (default: coalesce of schemaName or namespace) |
+| `--schemaName` | `__databaseSchema__` | `dbo` | No | Database schema name |
+| `--dataSource` | (conditional) | `sqlserver` | No | The database: `sqlserver`, `postgresql` or `sqlite` |
 | `--yourUserEmail` | `__userEmail__` | `pks@delegate.dk` | No | Initial admin email for DB seeding |
 | `--yourUserName` | `__userName__` | `Poul Kjeldager` | No | Initial admin username |
 | `--yourUserPrincipalName` | `__userPrincipalName__` | `PoulKjeldagerSørensen` | No | Admin UPN |
@@ -57,7 +58,6 @@ Scaffolds the complete solution structure: C# projects, manifest, models, busine
 #### Auto-generated Symbols
 
 - `usersecretsid` — Random GUID for `UserSecretsId`
-- `schemaNameComputed` — Coalesces `schemaName` with `namespace` fallback
 - `HttpsPortReplacer` — Random port 44300-44399 (or user-specified)
 - `userGuid` — Random GUID for initial admin user
 
@@ -74,7 +74,7 @@ Scaffolds the complete solution structure: C# projects, manifest, models, busine
 │   ├── {namespace}.{appName}/        — ASP.NET Core app (Startup.cs, Startup.g.cs)
 │   │   └── Properties/launchSettings.json
 │   └── {namespace}.AppHost/          — .NET Aspire AppHost (orchestrator)
-│       ├── AppHost.cs               — Aspire setup: SQL Server, MailPit, EAV model
+│       ├── AppHost.cs               — Aspire setup: database, MailPit, EAV model
 │       └── {namespace}.AppHost.csproj
 ├── tests/
 │   └── {namespace}.AppHost.Tests/    — E2E Playwright integration tests
@@ -89,6 +89,7 @@ Scaffolds the complete solution structure: C# projects, manifest, models, busine
 
 The template includes a .NET Aspire AppHost that orchestrates the full development environment:
 
+- **The database** chosen with `--dataSource`, with persistent data. The app and the AppHost only take the driver of that database
 - **SQL Server** with persistent data volume, DbGate web UI, and BACPAC restore support
 - **MailPit** for local SMTP email testing
 - **EAV Model** setup with database publishing and initial admin user seeding
@@ -161,7 +162,7 @@ The `dotnet new` engine replaces these placeholders in all files:
 - `__EAVFW__` → `--namespace` value (also renames files/directories)
 - `__MainApp__` → `--appName` value (also renames files/directories)
 - `__databaseName__` → `--databaseName` value
-- `__databaseSchema__` → computed from `--schemaName` or `--namespace`
+- `__databaseSchema__` → `--schemaName` value
 - `__UserSecretsId__` → auto-generated GUID
 - `__userEmail__` → `--yourUserEmail` value
 - `__userName__` → `--yourUserName` value

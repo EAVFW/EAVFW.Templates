@@ -8,19 +8,31 @@
     <UserSecretsId>__UserSecretsId__-apphost</UserSecretsId>
   </PropertyGroup>
 
+<!--#if (isSqlServer) -->
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.SqlServer" Version="13.1.0" />
     <PackageReference Include="CommunityToolkit.Aspire.Hosting.SqlServer.Extensions" Version="13.1.1" />
     <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.2.70" />
   </ItemGroup>
+<!--#endif -->
 
   <!--USE EAVFramework.Extensions.Aspire.Hosting from NuGet or Locally-->
   <ItemGroup Condition="$(UseEAVFromNuget) != 'true'">
     <ProjectReference IsAspireProjectResource="False" Include="$(LocalEAVFrameworkPath)\aspire\EAVFramework.Extensions.Aspire.Hosting\EAVFramework.Extensions.Aspire.Hosting.csproj" />
+<!--#if (isPostgreSql) -->
+    <ProjectReference IsAspireProjectResource="False" Include="$(LocalEAVFrameworkPath)\aspire\EAVFramework.Extensions.Aspire.Hosting.PostgreSql\EAVFramework.Extensions.Aspire.Hosting.PostgreSql.csproj" />
+<!--#elseif (isSqlite) -->
+    <ProjectReference IsAspireProjectResource="False" Include="$(LocalEAVFrameworkPath)\aspire\EAVFramework.Extensions.Aspire.Hosting.Sqlite\EAVFramework.Extensions.Aspire.Hosting.Sqlite.csproj" />
+<!--#endif -->
   </ItemGroup>
 
   <ItemGroup Condition="$(UseEAVFromNuget) == 'true'">
     <PackageReference Include="EAVFramework.Extensions.Aspire.Hosting" Version="$(EAVFrameworkVersion)" />
+<!--#if (isPostgreSql) -->
+    <PackageReference Include="EAVFramework.Extensions.Aspire.Hosting.PostgreSql" Version="$(EAVFrameworkVersion)" />
+<!--#elseif (isSqlite) -->
+    <PackageReference Include="EAVFramework.Extensions.Aspire.Hosting.Sqlite" Version="$(EAVFrameworkVersion)" />
+<!--#endif -->
   </ItemGroup>
 
   <ItemGroup>

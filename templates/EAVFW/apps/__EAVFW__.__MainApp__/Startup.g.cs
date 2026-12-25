@@ -5,6 +5,11 @@ using System.Net;
 using __EAVFW__.Common;
 using __EAVFW__.Models;
 using EAVFramework;
+#if (isPostgreSql)
+using EAVFramework.DataSources.PostgreSql;
+#elseif (isSqlite)
+using EAVFramework.DataSources.Sqlite;
+#endif
 using EAVFramework.Hosting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -116,11 +121,17 @@ namespace __EAVFW__.__MainApp__
                 var config = sp.GetService<IConfiguration>();
                 var connStr = config.GetValue<string>("ConnectionStrings:ApplicationDb");
                 var dbSchema = config.GetValue<string>("DBSchema");
+#if (isSqlServer)
                 optionsBuilder.UseSqlServer(connStr ?? "empty",
                     x => x.MigrationsHistoryTable("__MigrationsHistory", dbSchema ?? "__databaseSchema__").EnableRetryOnFailure()
                         .CommandTimeout(180));
 
                 optionsBuilder.UseInternalServiceProvider(sp);
+#elseif (isPostgreSql)
+                optionsBuilder.UseEAVPostgreSql(connStr, dbSchema ?? "__databaseSchema__");
+#else
+                optionsBuilder.UseEAVSqlite(connStr, dbSchema ?? "__databaseSchema__");
+#endif
                 optionsBuilder.EnableSensitiveDataLogging();
                 optionsBuilder.EnableDetailedErrors();
             });

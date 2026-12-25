@@ -3,7 +3,11 @@
   "isRoot": true,
   "tools": {
     "eavfw.extensions.manifest.manifestenrichertool": {
-      "version": "4.1.0",
+//#if (isSqlServer)
+      "version": "4.1.1",
+//#else
+      "version": "4.2.0",
+//#endif
       "commands": [
         "eavfw-manifest"
       ]

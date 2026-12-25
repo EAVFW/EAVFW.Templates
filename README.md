@@ -40,6 +40,8 @@ Example:
 dotnet new eavfw --namespace "MyOrg001" --appName "MyEAVTestApp001" --databaseName "MyEAVTestAppDatabase001"
 
 <br> 
+The app uses SQL Server. Add `--dataSource postgresql` or `--dataSource sqlite` for another database.
+
 For information about the parameters, run: 
 ```
 dotnet new eavfw -h

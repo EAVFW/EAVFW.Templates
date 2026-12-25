@@ -18,8 +18,15 @@ internal static class ResourceNames
     public const string Portal = "__databaseName__-portal";
     public const string HotReloadDev = "__databaseName__-portal-next-dev";
     public const string Model = "__databaseName__-model";
-    public const string SqlServer = "sqlserver";
-    public const string SqlDatabase = "sql-db";
+#if (isSqlServer)
+    public const string DatabaseServer = "sqlserver";
+    public const string Database = "sql-db";
+#elseif (isPostgreSql)
+    public const string DatabaseServer = "postgres";
+    public const string Database = "postgres-db";
+#else
+    public const string Database = "sqlite-db";
+#endif
     public const string MailServer = "mail-server";
 }
 
@@ -95,17 +102,19 @@ public class PortalLoginTests
             // 2. Wait for resources with individual timeouts for fast failure diagnosis
             var sw = System.Diagnostics.Stopwatch.StartNew();
 
-            Console.WriteLine("[{0:mm\\:ss}] Waiting for SQL Server container to be healthy...", sw.Elapsed);
+#if (!isSqlite)
+            Console.WriteLine("[{0:mm\\:ss}] Waiting for the database server to be healthy...", sw.Elapsed);
             await resourceNotificationService
-                .WaitForResourceHealthyAsync(ResourceNames.SqlServer)
+                .WaitForResourceHealthyAsync(ResourceNames.DatabaseServer)
                 .WaitAsync(TimeSpan.FromMinutes(2));
-            Console.WriteLine("[{0:mm\\:ss}] SQL Server container healthy", sw.Elapsed);
+            Console.WriteLine("[{0:mm\\:ss}] Database server healthy", sw.Elapsed);
 
-            Console.WriteLine("[{0:mm\\:ss}] Waiting for SQL database...", sw.Elapsed);
+#endif
+            Console.WriteLine("[{0:mm\\:ss}] Waiting for the database...", sw.Elapsed);
             await resourceNotificationService
-                .WaitForResourceAsync(ResourceNames.SqlDatabase, KnownResourceStates.Running)
+                .WaitForResourceAsync(ResourceNames.Database, KnownResourceStates.Running)
                 .WaitAsync(TimeSpan.FromMinutes(2));
-            Console.WriteLine("[{0:mm\\:ss}] SQL database ready", sw.Elapsed);
+            Console.WriteLine("[{0:mm\\:ss}] Database ready", sw.Elapsed);
 
             Console.WriteLine("[{0:mm\\:ss}] Waiting for mail server to be healthy...", sw.Elapsed);
             await resourceNotificationService

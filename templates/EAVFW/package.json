@@ -21,7 +21,13 @@
     "eavfw-add-ado-to-solution": "dotnet sln __EAVFW__.sln add ./build/ContinueIntegration.csproj",
     "eavfw-add-ado": "npm run eavfw-ado && npm run eavfw-add-ado-to-solution",
     "eavfw-link": "npm link @eavfw/apps @eavfw/next @eavfw/expressions @eavfw/manifest @eavfw/hooks @eavfw/forms @eavfw/utils",
+//#if (isSqlServer)
     "eavfw-gen-migrations": "dotnet tool run eavfw-manifest sql ./src/__EAVFW__.Models"
+//#elseif (isPostgreSql)
+    "eavfw-gen-migrations": "dotnet tool run eavfw-manifest sql ./src/__EAVFW__.Models --data-source PostgreSql"
+//#else
+    "eavfw-gen-migrations": "dotnet tool run eavfw-manifest sql ./src/__EAVFW__.Models --data-source Sqlite"
+//#endif
   },
   "dependencies": {
     "next": "14.0.3",

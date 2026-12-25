@@ -1,7 +1,7 @@
 <Project>
  <PropertyGroup>
    <LangVersion>12</LangVersion>
-   <EAVFrameworkVersion>5.0.0</EAVFrameworkVersion>
+   <EAVFrameworkVersion>5.2.0</EAVFrameworkVersion>
 <!--#if (useLocalReferences) -->
    <UseEAVFromNuget>false</UseEAVFromNuget>
    <LocalEAVFrameworkPath>$(MSBuildThisFileDirectory)..\..\external\eavframework</LocalEAVFrameworkPath>
