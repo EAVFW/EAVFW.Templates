@@ -128,7 +128,7 @@ dotnet tool run eavfw-manifest sql apply --data-source Sqlite \
 <!--#endif -->
 <!--#if (hasSecurityModel) -->
 
-The first time, also add the first administrator:
+The first time, also add the first administrator: a real person, with the mail address they sign in with, and an id you make for them with `uuidgen` or `New-Guid`. The developer and the test users belong on your own machine.
 
 ```bash
 <!--#if (isSqlServer) -->
@@ -141,9 +141,9 @@ dotnet tool run eavfw-manifest sql apply --data-source Sqlite \
   --connection-string "Data Source=<file>" --project src/__EAVFW__.Models \
 <!--#endif -->
   -i obj/dbinit/init-systemadmin.sql \
-  -v DBName=__databaseName__ DBSchema=__databaseSchema__ UserGuid=__userGuid__ \
+  -v DBName=__databaseName__ DBSchema=__databaseSchema__ UserGuid="<a new id>" \
      SystemAdminSecurityGroupId=1b714972-8d0a-4feb-b166-08d93c6ae328 \
-     UserName="__userName__" UserEmail=__userEmail__ UserPrincipalName=__userPrincipalName__
+     UserName="<name>" UserEmail="<mail address>" UserPrincipalName=__userPrincipalName__
 ```
 <!--#endif -->
 
