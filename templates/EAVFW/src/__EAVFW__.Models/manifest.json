@@ -1,4 +1,5 @@
 {
+  "$schema": "./manifest.schema.json",
   "version": "1.0.0",
   "apps": {
     "DefaultApp": { "title": "__EAVFW__" }

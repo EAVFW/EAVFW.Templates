@@ -1,245 +1,2672 @@
 {
-  "$id": "https://example.com/arrays.schema.json",
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "title": "The schema definition for PPE manifest document",
-
-  "type": "object",
-  "properties": {
-    "entities": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "$ref": "#/definitions/EntityDefinition"
-      }
-    }
-  },
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EAVFW manifest",
+  "$comment": "Made by 'eavfw-manifest lint --write-schema'. Do not change it by hand.",
+  "$ref": "#/definitions/manifest",
   "definitions": {
-    "FormDefinition": {
+    "actionInputs": {
+      "description": "What the step needs.",
       "type": "object",
       "properties": {
-        "type": { "type": "string" },
-        "name": { "type": "string" },
-        "events": {
-          "type": "object"
+        "data": {
+          "description": "The values to fill in, by logical name."
+        }
+      }
+    },
+    "app": {
+      "description": "An app.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "The name at the top of the page.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the app is for.",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The name in other languages."
+        },
+        "roles": {
+          "description": "Which roles see the app in the list of apps.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/roles"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "sitemap": {
+          "description": "The groups of the navigation.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/appSitemap"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "appGroup": {
+      "description": "A group in the navigation.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "The name of the group.",
+          "type": "string"
+        },
+        "order": {
+          "description": "The place of the group.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "locale": {
+          "description": "The name in other languages."
+        }
+      }
+    },
+    "appGroups": {
+      "description": "The groups of the navigation.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A group in the navigation.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/appGroup"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "appSitemap": {
+      "description": "The groups of the navigation.",
+      "type": "object",
+      "properties": {
+        "groups": {
+          "description": "The groups, by the key used in sitemap of an entity.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/appGroups"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "areas": {
+          "description": "Settings for the areas."
+        }
+      }
+    },
+    "apps": {
+      "description": "The apps.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "An app.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/app"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "attribute": {
+      "description": "An attribute of an entity: a column in the table and a field on the form.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type, as a name or as an object with settings.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/type"
+            },
+            {
+              "enum": [
+                "string",
+                "text",
+                "multilinetext",
+                "integer",
+                "decimal",
+                "boolean",
+                "date",
+                "datetime",
+                "time",
+                "choice",
+                "choices",
+                "lookup",
+                "polylookup",
+                "binary",
+                "guid"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "isPrimaryField": {
+          "description": "true makes it the name of a record. One attribute of each entity has it.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "isPrimaryKey": {
+          "description": "true makes it the key of the table. Without it, Id is made for you.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "isRowVersion": {
+          "description": "true makes it the version of the row, for changes at the same time.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "isRequired": {
+          "description": "Write required inside type instead.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "displayName": {
+          "description": "The name on the form. Without it, the key is shown.",
+          "type": "string"
+        },
+        "schemaName": {
+          "description": "The name of the column.",
+          "type": "string"
+        },
+        "logicalName": {
+          "description": "The name in the API and in filters.",
+          "type": "string"
+        },
+        "description": {
+          "description": "A help text at the field.",
+          "type": "string"
+        },
+        "default": {
+          "description": "The value a new record starts with."
+        },
+        "readonly": {
+          "description": "true, false or an expression.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "system": {
+          "description": "true marks an attribute of the framework.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "metadataOnly": {
+          "description": "true makes no column.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "iconName": {
+          "description": "An icon in the head of the column.",
+          "type": "string"
+        },
+        "validation": {
+          "description": "Warnings that do not stop a save, by a key you choose.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/validation"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "locale": {
+          "description": "The name in other languages."
+        },
+        "moduleSource": {
+          "description": "The file it comes from. It is written for you.",
+          "type": "string"
+        },
+        "moduleLocation": {
+          "description": "Where in the file it comes from. It is written for you.",
+          "type": "string"
+        }
+      }
+    },
+    "attributes": {
+      "description": "The attributes of an entity.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "An attribute of an entity: a column in the table and a field on the form.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/attribute"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "button": {
+      "description": "A button of a dialog.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "The text on the button.",
+          "type": "string"
+        }
+      }
+    },
+    "buttons": {
+      "description": "The buttons of a dialog.",
+      "type": "object",
+      "properties": {
+        "save": {
+          "description": "The button that saves.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/button"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "cancel": {
+          "description": "The button that closes.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/button"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "cascade": {
+      "description": "What happens to the records that point at a record.",
+      "type": "object",
+      "properties": {
+        "delete": {
+          "description": "When the record is deleted.",
+          "anyOf": [
+            {
+              "enum": [
+                "noaction",
+                "restrict",
+                "cascade",
+                "setnull",
+                "setdefault"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "update": {
+          "description": "When the key of the record changes.",
+          "anyOf": [
+            {
+              "enum": [
+                "noaction",
+                "restrict",
+                "cascade",
+                "setnull",
+                "setdefault"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "command": {
+      "description": "A command above a list or a form.",
+      "type": "object",
+      "properties": {
+        "visible": {
+          "description": "true, false or an expression.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "disabled": {
+          "description": "true, false or an expression.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "supportQuickCreate": {
+          "description": "true opens a small form beside the page. It needs a form of the type QuickCreate.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "visibleOnCard": {
+          "description": "false keeps the command off the cards on a phone.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "text": {
+          "description": "The name of the command.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The name of the command.",
+          "type": "string"
+        },
+        "iconProps": {
+          "description": "The icon of the command.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/iconProps"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "data": {
+          "description": "Settings for the command, such as order."
+        },
+        "roles": {
+          "description": "Which roles see the command.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/roles"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "workflow": {
+          "description": "The name of a workflow, or an object with actions.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/commandWorkflow"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "locale": {
+          "description": "The name in other languages."
+        }
+      }
+    },
+    "commandAction": {
+      "description": "One step of a command.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "What the step does.",
+          "anyOf": [
+            {
+              "enum": [
+                "UpdateRecord",
+                "SaveForm"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "inputs": {
+          "description": "What the step needs.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/actionInputs"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "runAfter": {
+          "description": "The steps this one waits for, each with a list of Succeeded and Failed."
+        }
+      }
+    },
+    "commandActions": {
+      "description": "The steps of the command, by name.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "One step of a command.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/commandAction"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "commandWorkflow": {
+      "description": "What the command does.",
+      "type": "object",
+      "properties": {
+        "actions": {
+          "description": "The steps of the command, by name.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/commandActions"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "dashboard": {
+      "description": "A page you draw yourself.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "description": "The name of the dashboard.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The name of the dashboard.",
+          "type": "string"
+        },
+        "control": {
+          "description": "The name of the panel. Without it, the panel has the key of the dashboard."
+        },
+        "sitemap": {
+          "description": "The place in the navigation.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/sitemap"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "roles": {
+          "description": "Which roles see the dashboard.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/roles"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "locale": {
+          "description": "The name in other languages."
+        }
+      }
+    },
+    "dashboards": {
+      "description": "The dashboards.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A page you draw yourself.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/dashboard"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "entities": {
+      "description": "The entities.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A kind of record: a table, a list and a page.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/entity"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "entity": {
+      "description": "A kind of record: a table, a list and a page.",
+      "type": "object",
+      "properties": {
+        "pluralName": {
+          "description": "The name for more than one. It becomes the name of the table.",
+          "type": "string"
+        },
+        "displayName": {
+          "description": "The name that is shown. Without it, the key is shown.",
+          "type": "string"
+        },
+        "schemaName": {
+          "description": "The name of the class.",
+          "type": "string"
+        },
+        "logicalName": {
+          "description": "The name in the API.",
+          "type": "string"
+        },
+        "collectionSchemaName": {
+          "description": "The name of the table.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "The schema of the table in the database.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the entity is for.",
+          "type": "string"
+        },
+        "abstract": {
+          "description": "true makes it a base for other entities only.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "external": {
+          "description": "true makes no table, as it is made elsewhere.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "mappingStrategy": {
+          "description": "How entities built on this one are stored.",
+          "anyOf": [
+            {
+              "enum": [
+                "TPT",
+                "TPC"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "TPT": {
+          "description": "The key of the entity this one is built on, with a table for what they share.",
+          "type": "string"
+        },
+        "TPC": {
+          "description": "The key of the entity this one is built on, with all in its own table.",
+          "type": "string"
+        },
+        "attributes": {
+          "description": "The attributes, by the name people see.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/attributes"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "keys": {
+          "description": "Unique keys and indexes, by name.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/keys"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "sitemap": {
+          "description": "The place in the navigation.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/sitemap"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "forms": {
+          "description": "The forms, by a key you choose. The first one opens.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/forms"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "views": {
+          "description": "The lists, by a key you choose. The first one opens.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/views"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "wizards": {
+          "description": "The wizards, by a key you choose.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/wizards"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "control": {
+          "description": "The name of a view of your own."
+        },
+        "validation": {
+          "description": "Warnings that do not stop a save."
+        },
+        "locale": {
+          "description": "The names in other languages."
+        },
+        "moduleSource": {
+          "description": "The file it comes from. It is written for you.",
+          "type": "string"
+        },
+        "moduleLocation": {
+          "description": "Where in the file it comes from. It is written for you.",
+          "type": "string"
+        }
+      }
+    },
+    "form": {
+      "description": "A form.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Main for a page, Modal for a dialog, QuickCreate for the small form beside a list.",
+          "anyOf": [
+            {
+              "enum": [
+                "Main",
+                "Modal",
+                "QuickCreate"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "name": {
+          "description": "The name of the form, for lists of related records.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The name of the form where one chooses between several.",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The name in other languages."
+        },
+        "ribbon": {
+          "description": "The commands of the form.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ribbon"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "buttons": {
+          "description": "The buttons of a dialog.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/buttons"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "query": {
+          "description": "What is asked for with the record."
+        },
+        "scripts": {
+          "description": "Functions of your own.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/scripts"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "layout": {
+          "description": "The tabs, columns and sections.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/layout"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
         },
         "columns": {
-          "type": "object",
-          "patternProperties": {
-            "^": {
-              "anyOf": [
-                { "type": "string" },
-                {
-                  "type": "object",
-                  "properties": {
-                    "visible": { "type": [ "boolean", "string" ] },
-                    "type": {
-                      "type": "object",
-                      "$ref": "#/definitions/AttributeTypeDefinition"
-                    }
-                  }
-                }
-              ]
+          "description": "The attributes on the form, by key, each with its place.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/formFields"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "formField": {
+      "description": "How an attribute is shown on one form.",
+      "type": "object",
+      "properties": {
+        "tab": {
+          "description": "The key of the tab in the layout.",
+          "type": "string"
+        },
+        "column": {
+          "description": "The key of the column in the tab.",
+          "type": "string"
+        },
+        "section": {
+          "description": "The key of the section in the column.",
+          "type": "string"
+        },
+        "displayName": {
+          "description": "Another label than the attribute has.",
+          "type": "string"
+        },
+        "label": {
+          "description": "false for no label, or a text with an expression in it.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "searchForLabel": {
+          "description": "Another text in the search box of a lookup."
+        },
+        "visible": {
+          "description": "true, false or an expression.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "required": {
+          "description": "true, false or an expression.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "readonly": {
+          "description": "true, false or an expression.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "disabled": {
+          "description": "true, false or an expression.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "default": {
+          "description": "The value a new record starts with."
+        },
+        "minLength": {
+          "description": "The lowest number of characters.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "rows": {
+          "description": "The height of a text with several lines.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "control": {
+          "description": "The name of a control of your own."
+        },
+        "dependant": {
+          "description": "The key of a yes/no attribute. The field is shown while the answer is yes.",
+          "type": "string"
+        },
+        "radio_group": {
+          "description": "Yes/no fields with the same name here turn each other off.",
+          "type": "string"
+        },
+        "filter": {
+          "description": "For a lookup: which records it offers, in OData with logical names.",
+          "type": "string"
+        },
+        "query": {
+          "description": "What is asked for, for a lookup."
+        },
+        "entityName": {
+          "description": "The entity of the field, when it is another.",
+          "type": "string"
+        },
+        "disableCreate": {
+          "description": "true takes away 'new record' from a lookup.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "roles": {
+          "description": "Which roles see the field on this form.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/roles"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "styles": {
+          "description": "Settings for the look."
+        },
+        "schema": {
+          "description": "A JSON schema for the value."
+        },
+        "uiSchema": {
+          "description": "How the parts of schema are shown."
+        },
+        "locale": {
+          "description": "The label in other languages."
+        }
+      }
+    },
+    "formFields": {
+      "description": "The attributes on the form.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "How an attribute is shown on one form.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/formField"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "forms": {
+      "description": "The forms of an entity.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A form.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/form"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "iconProps": {
+      "description": "An icon.",
+      "type": "object",
+      "properties": {
+        "iconName": {
+          "description": "The name of the icon.",
+          "type": "string"
+        },
+        "styles": {
+          "description": "Settings for the icon."
+        }
+      }
+    },
+    "index": {
+      "description": "An index.",
+      "type": "object",
+      "properties": {
+        "unique": {
+          "description": "true allows each value once.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "name": {
+          "description": "The name of the index.",
+          "type": "string"
+        }
+      }
+    },
+    "innerColumns": {
+      "description": "Columns within a section.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A column.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/layoutColumn"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "key": {
+      "description": "A list of attributes is a unique key.",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "description": "The keys of the attributes.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "unique": {
+          "description": "false makes an index only.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "keys": {
+      "description": "Unique keys and indexes.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A list of attributes is a unique key.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/key"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "layout": {
+      "description": "The tabs, columns and sections.",
+      "type": "object",
+      "properties": {
+        "tabs": {
+          "description": "The tabs, by a key you choose.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/tabs"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "layoutColumn": {
+      "description": "A column.",
+      "type": "object",
+      "properties": {
+        "sections": {
+          "description": "The sections of the column.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/sections"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "title": {
+          "description": "The name of the column.",
+          "type": "string"
+        },
+        "visible": {
+          "description": "true, false or an expression.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "locale": {
+          "description": "The name in other languages."
+        }
+      }
+    },
+    "layoutColumns": {
+      "description": "The columns, by a key you choose.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A column.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/layoutColumn"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "lookupForm": {
+      "description": "Where the records are listed on a form of the entity the lookup points at.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Main for a list on the form. Modal for the dialog for a new record.",
+          "anyOf": [
+            {
+              "enum": [
+                "Main",
+                "Modal",
+                "QuickCreate"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "name": {
+          "description": "The name of the form.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The heading of the list.",
+          "type": "string"
+        },
+        "tab": {
+          "description": "The key of the tab in that form.",
+          "type": "string"
+        },
+        "column": {
+          "description": "The key of the column in that form.",
+          "type": "string"
+        },
+        "section": {
+          "description": "The key of the section in that form.",
+          "type": "string"
+        },
+        "view": {
+          "description": "The key of the view that gives the columns.",
+          "type": "string"
+        },
+        "filter": {
+          "description": "OData that is added, with logical names.",
+          "type": "string"
+        },
+        "ribbon": {
+          "description": "The commands of the list.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ribbon"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "lookupForms": {
+      "description": "Forms of the entity a lookup points at.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "Where the records are listed on a form of the entity the lookup points at.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/lookupForm"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "manifest": {
+      "description": "The model of an app: its records, forms and lists.",
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "description": "The JSON schema an editor uses to help you.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the model, such as 1.0.0. Tables are changed when it is raised.",
+          "type": "string"
+        },
+        "apps": {
+          "description": "The apps, by key.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/apps"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "entities": {
+          "description": "The entities, by the name people see.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/entities"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "dashboards": {
+          "description": "The dashboards, by key.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/dashboards"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "variables": {
+          "description": "Parts to use in several places, with [variables('name')]."
+        },
+        "localization": {
+          "description": "Other words than those that are built in."
+        },
+        "errorMessages": {
+          "description": "Messages by language and code."
+        },
+        "config": {
+          "description": "Settings the app reads."
+        },
+        "controls": {
+          "description": "The control every attribute of a type gets on forms."
+        }
+      }
+    },
+    "message": {
+      "description": "A message.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "The heading of the message.",
+          "type": "string"
+        },
+        "message": {
+          "description": "The message.",
+          "type": "string"
+        }
+      }
+    },
+    "option": {
+      "description": "One option of a choice.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The number that is stored.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "text": {
+          "description": "The name of the option.",
+          "type": "string"
+        },
+        "displayName": {
+          "description": "The name of the option.",
+          "type": "string"
+        },
+        "description": {
+          "description": "A description of the option.",
+          "type": "string"
+        },
+        "state": {
+          "description": "The state the option belongs to."
+        },
+        "options": {
+          "description": "Options below this one."
+        },
+        "locale": {
+          "description": "The name in other languages."
+        }
+      }
+    },
+    "options": {
+      "description": "The options of a choice.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "One option of a choice.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/option"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "paging": {
+      "description": "The pages of a list.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "false shows all records at once.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "pageSize": {
+          "description": "The number of rows on a page.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "ribbon": {
+      "description": "The commands, by name. new, save and delete are there already.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A command above a list or a form.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/command"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "roles": {
+      "description": "Which roles the user interface shows this part to.",
+      "type": "object",
+      "properties": {
+        "allowed": {
+          "description": "The names of the Security Roles, exactly as they are in the app.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "scripts": {
+      "description": "The names of functions of your own.",
+      "type": "object",
+      "properties": {
+        "onInit": {
+          "description": "Runs when the form opens."
+        },
+        "preSave": {
+          "description": "Runs before a save and can stop it."
+        }
+      }
+    },
+    "section": {
+      "description": "A section.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "The heading of the section.",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The heading in other languages."
+        },
+        "visible": {
+          "description": "true, false or an expression.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "columns": {
+          "description": "Columns within the section, for a finer grid.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/innerColumns"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "control": {
+          "description": "The name of a panel of your own."
+        },
+        "html": {
+          "description": "A text, which may have expressions in it.",
+          "type": "string"
+        },
+        "uiSchema": {
+          "description": "How the questions in schema are shown."
+        },
+        "schema": {
+          "description": "Questions that are not attributes, as a JSON schema."
+        },
+        "logicalName": {
+          "description": "The name that keeps the answers to schema together.",
+          "type": "string"
+        },
+        "form": {
+          "description": "A form that exists already."
+        },
+        "styles": {
+          "description": "Settings for the look."
+        },
+        "fields": {
+          "description": "The attributes of the section, in a wizard.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/wizardFields"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "sections": {
+      "description": "The sections of a column.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A section.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/section"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "sitemap": {
+      "description": "Where it stands in the navigation: one place, or several with a key each.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/sitemapPlace"
+        },
+        {
+          "type": "object",
           "additionalProperties": {
+            "description": "One place in the navigation.",
             "anyOf": [
               {
-                "type": "object"
-
+                "$ref": "#/definitions/sitemapPlace"
               },
               {
                 "type": "string",
-                "pattern": "[(.*)]"
+                "pattern": "^\\["
               }
             ]
           }
         }
-      },
-      "required": [ "type", "columns" ]
-    },
-    "ChoiseDefinition": {
-      "anyOf": [
-        {
-
-          "type": "object",
-          "properties": {
-            "value": { "type": "integer" },
-            "text": { "type": "string" },
-            "state": { "type": "integer" }
-          },
-          "required": [ "value" ]
-
-        },
-        {
-          "type": "integer"
-        }
-      ]
-
-    },
-    "AttributeTypeName": {
-      "type": "string",
-      "enum": [
-        "string", "text", "multilinetext", "integer", "decimal", "boolean", "date", "datetime", "time", "choice", "choices",
-        "lookup", "polylookup", "binary", "guid", "point", "customer",
-        "Text", "MultilineText", "DateTime", "Choice", "Choices"
       ]
     },
-    "CascadeAction": {
-      "type": "string",
-      "enum": [ "noaction", "restrict", "cascade", "setnull", "setdefault" ]
-    },
-    "AttributeTypeDefinition": {
-      "anyOf": [
-        { "$ref": "#/definitions/AttributeTypeName" },
-        {
-          "type": "string",
-          "pattern": "^\\[.*\\]$"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": { "$ref": "#/definitions/AttributeTypeName" },
-            "required": { "type": "boolean" },
-            "format": {
-              "anyOf": [
-                { "enum": [ "email", "phone", "url" ] },
-                { "type": "string" }
-              ]
-            },
-            "minLength": { "type": "integer" },
-            "maxLength": { "type": "integer" },
-            "minimum": { "type": "number" },
-            "exclusiveMinimum": { "type": "number" },
-            "maximum": { "type": "number" },
-            "exclusiveMaximum": { "type": "number" },
-            "decimals": { "type": "integer" },
-            "name": { "type": "string" },
-            "options": {
-              "type": "object",
-              "additionalProperties": { "$ref": "#/definitions/ChoiseDefinition" }
-            },
-            "referenceType": { "type": "string" },
-            "behavior": {
-              "type": "string",
-              "enum": [ "referential" ]
-            },
-            "cascade": {
-              "type": "object",
-              "properties": {
-                "delete": { "$ref": "#/definitions/CascadeAction" },
-                "update": { "$ref": "#/definitions/CascadeAction" }
-              }
-            },
-            "forms": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "name": { "type": "string" },
-                  "form": { "type": "string" },
-                  "tab": { "type": "string" },
-                  "column": { "type": "string" },
-                  "visible": { "type": [ "boolean", "string" ] },
-                  "section": { "type": "string" },
-                  "sectionOrder": { "type": "integer" },
-                  "view": { "type": "string" }
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    "AttributeDefinition": {
+    "sitemapPlace": {
+      "description": "One place in the navigation.",
       "type": "object",
-      "title": "An entity definition",
       "properties": {
-
-        "type": { "$ref": "#/definitions/AttributeTypeDefinition" },
-        "logicalName": { "type": "string" },
-        "system": { "type": "boolean" },
-        "description": { "type": "string" },
-        "default": {
+        "app": {
+          "description": "The key of the app under apps. Always write it.",
+          "type": "string"
+        },
+        "area": {
+          "description": "The part of the app. It is shown as it is written.",
+          "type": "string"
+        },
+        "group": {
+          "description": "A heading within the area.",
+          "type": "string"
+        },
+        "order": {
+          "description": "The place within the group, lowest first.",
           "anyOf": [
-            { "type": "boolean" },
-            { "type": "string" },
-            { "type": "number" }
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "title": {
+          "description": "Another name than the plural name of the entity. It is the same in every language.",
+          "type": "string"
+        },
+        "viewName": {
+          "description": "The key of the view it opens.",
+          "type": "string"
+        },
+        "dashboards": {
+          "description": "The dashboards of the group."
+        },
+        "roles": {
+          "description": "Which roles see the entry.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/roles"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "locale": {
+          "description": "The name in other languages."
+        }
+      }
+    },
+    "sql": {
+      "description": "The size of a decimal in the database.",
+      "type": "object",
+      "properties": {
+        "precision": {
+          "description": "The number of digits in all.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "scale": {
+          "description": "The number of digits after the point.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
           ]
         }
-
       }
     },
-    "PrimaryNameAttributeDefinition": {
+    "tab": {
+      "description": "A tab of a form.",
       "type": "object",
       "properties": {
-        "isPrimaryField": { "type": "boolean" }
+        "title": {
+          "description": "The name on the tab.",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The name in other languages."
+        },
+        "columns": {
+          "description": "The columns of the tab.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/layoutColumns"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "control": {
+          "description": "The name of a panel of your own that fills the tab."
+        },
+        "visible": {
+          "description": "true, false or an expression.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "visibleOnCreate": {
+          "description": "false leaves the tab out until the record has been saved once.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "ribbon": {
+          "description": "Commands that are shown while the tab is open.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ribbon"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
       }
     },
-    "EntityDefinition": {
-      "anyOf": [
-        {
-          "type": "string",
-          "pattern": "[data(.*)]"
+    "tabs": {
+      "description": "The tabs of a form.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A tab of a form.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/tab"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "transition": {
+      "description": "What runs between two steps.",
+      "type": "object",
+      "properties": {
+        "workflow": {
+          "description": "The name of a workflow.",
+          "type": "string"
         },
-        {
-          "type": "object",
-          "title": "An entity definition",
-          "required": [ "pluralName" ],
-          "properties": {
-            "pluralName": { "type": "string" },
-            "sitemap": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "[data(.*)]"
-                },
-                { "type": "object" }
+        "message": {
+          "description": "What the user sees meanwhile.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/message"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "trigger": {
+      "description": "Opens the wizard.",
+      "type": "object",
+      "properties": {
+        "ribbon": {
+          "description": "NEW opens the wizard with the button New. An object gives a button of its own.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/command"
+            },
+            {
+              "enum": [
+                "NEW"
               ]
             },
-            "description": { "type": "string" },
-            "forms": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "object",
-                "$ref": "#/definitions/FormDefinition"
-              }
-            },
-            "views": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "object"
-
-              }
-            },
-            "attributes": {
-              "type": "object",
-              "additionalProperties": {
-                "oneOf": [
-                  {
-                    "type": "object",
-                    "$ref": "#/definitions/PrimaryNameAttributeDefinition"
-                  },
-                  {
-                    "type": "string"
-                  }
-                ],
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "$ref": "#/definitions/AttributeDefinition"
-                  },
-                  {
-                    "type": "string"
-                  }
-                ]
-
-              }
+            {
+              "type": "string"
             }
-
-          }
+          ]
+        },
+        "form": {
+          "description": "The form the wizard belongs to.",
+          "type": "string"
+        },
+        "visibleForForms": {
+          "description": "false keeps the button off the page of a record.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
         }
-      ]
+      }
+    },
+    "triggers": {
+      "description": "What opens the wizard.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "Opens the wizard.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/trigger"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "type": {
+      "description": "The type of an attribute and its settings.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The name of the type.",
+          "anyOf": [
+            {
+              "enum": [
+                "string",
+                "text",
+                "multilinetext",
+                "integer",
+                "decimal",
+                "boolean",
+                "date",
+                "datetime",
+                "time",
+                "choice",
+                "choices",
+                "lookup",
+                "polylookup",
+                "binary",
+                "guid"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "required": {
+          "description": "true asks for a value on the form and in the database.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "format": {
+          "description": "What kind of text it is.",
+          "anyOf": [
+            {
+              "enum": [
+                "email",
+                "phone",
+                "url",
+                "html"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "minLength": {
+          "description": "The lowest number of characters.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "maxLength": {
+          "description": "The highest number of characters.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "minimum": {
+          "description": "The lowest number.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "maximum": {
+          "description": "The highest number.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "exclusiveMinimum": {
+          "description": "Numbers must be higher than this.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "exclusiveMaximum": {
+          "description": "Numbers must be lower than this.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "decimals": {
+          "description": "How many decimals are shown.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "sql": {
+          "description": "The size of a decimal in the database.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/sql"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "name": {
+          "description": "The name of the choice, or of the table a type makes.",
+          "type": "string"
+        },
+        "pluralName": {
+          "description": "The name for more than one, for the table of choices.",
+          "type": "string"
+        },
+        "logicalName": {
+          "description": "The name in the API, for choices.",
+          "type": "string"
+        },
+        "schemaName": {
+          "description": "The name in the classes, for choices.",
+          "type": "string"
+        },
+        "collectionSchemaName": {
+          "description": "The name of the table, for choices.",
+          "type": "string"
+        },
+        "options": {
+          "description": "The options with the number that is stored for each.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/options"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "referenceType": {
+          "description": "The key of the entity a lookup points at.",
+          "type": "string"
+        },
+        "referenceTypes": {
+          "description": "The keys of the entities a polylookup can point at.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "inline": {
+          "description": "true makes one lookup for each entity in referenceTypes.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "split": {
+          "description": "true makes one table for each entity in referenceTypes.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "reverse": {
+          "description": "true adds a lookup back.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "forms": {
+          "description": "Forms of the entity the lookup points at.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/lookupForms"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "filter": {
+          "description": "Which records a lookup offers, in OData with logical names.",
+          "type": "string"
+        },
+        "foreignKey": {
+          "description": "The foreign key. It is made for you."
+        },
+        "cascade": {
+          "description": "What happens when the record a lookup points at is deleted.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/cascade"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "index": {
+          "description": "The index of a lookup.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/index"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "validation": {
+      "description": "Warnings that do not stop a save.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A warning at a field.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/validationRule"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "validationRule": {
+      "description": "A warning at a field.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Always warning.",
+          "anyOf": [
+            {
+              "enum": [
+                "warning"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "isValid": {
+          "description": "An expression that is true when all is well.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "message": {
+          "description": "The warning. It may have expressions in it.",
+          "type": "string"
+        },
+        "messageCode": {
+          "description": "The key of the warning in errorMessages.",
+          "type": "string"
+        },
+        "messageArgs": {
+          "description": "The values for {0}, {1} and so on."
+        },
+        "expression": {
+          "description": "An expression of the earlier kind of rule.",
+          "type": "string"
+        },
+        "error": {
+          "description": "The message of the earlier kind of rule."
+        }
+      }
+    },
+    "view": {
+      "description": "A list of records.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "The name of the view.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The name of a view of your own that takes the whole place of the list.",
+          "type": "string"
+        },
+        "control": {
+          "description": "The name of a view of your own."
+        },
+        "mobile": {
+          "description": "true turns the rows into cards where there is little room."
+        },
+        "roles": {
+          "description": "Which roles see the view.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/roles"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "ribbon": {
+          "description": "The commands of the list.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ribbon"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "selection": {
+          "description": "false takes away the boxes for choosing rows.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "filter": {
+          "description": "Which records are shown, in OData with logical names.",
+          "type": "string"
+        },
+        "paging": {
+          "description": "false shows all records at once.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/paging"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "cardIcon": {
+          "description": "An icon on the card."
+        },
+        "columns": {
+          "description": "The attributes that are shown, by key. Customer/City reaches through a lookup.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/viewColumns"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "viewColumn": {
+      "description": "A column of a list.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "description": "Another name for the column in this view.",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The name in other languages."
+        },
+        "sorted": {
+          "description": "How the list is sorted from the start.",
+          "anyOf": [
+            {
+              "enum": [
+                "ascending",
+                "descending"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "visible": {
+          "description": "false leaves the column out.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "iconName": {
+          "description": "An icon in the head of the column.",
+          "type": "string"
+        },
+        "control": {
+          "description": "The name of a cell of your own."
+        },
+        "roles": {
+          "description": "Which roles see the column.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/roles"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "useAsCardTitle": {
+          "description": "true makes it the heading of the card on a phone.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "useAsCardSubtitle": {
+          "description": "true puts it below the heading of the card.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "viewColumns": {
+      "description": "The columns of a list.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A column of a list.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/viewColumn"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "views": {
+      "description": "The views of an entity.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A list of records.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/view"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "wizard": {
+      "description": "Asks for the fields of a record step by step.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "The name of the wizard.",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The name in other languages."
+        },
+        "triggers": {
+          "description": "What opens the wizard.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/triggers"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "tabs": {
+          "description": "The steps, in order.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/wizardSteps"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "wizardButton": {
+      "description": "A button of a step.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "The text on the button.",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The text in other languages."
+        },
+        "workflow": {
+          "description": "The name of a workflow.",
+          "type": "string"
+        }
+      }
+    },
+    "wizardButtons": {
+      "description": "The buttons of a step.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A button of a step.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/wizardButton"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "wizardFields": {
+      "description": "The attributes of a section in a wizard.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "How an attribute is shown on one form.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/formField"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "wizardStep": {
+      "description": "A step of a wizard.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "The name of the step.",
+          "type": "string"
+        },
+        "locale": {
+          "description": "The name in other languages."
+        },
+        "visible": {
+          "description": "true, false or an expression.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "columns": {
+          "description": "The columns of the step.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/layoutColumns"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "control": {
+          "description": "The name of a panel of your own that fills the step."
+        },
+        "onTransitionIn": {
+          "description": "Runs when the step opens.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/transition"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "onTransitionOut": {
+          "description": "Runs when the user goes on.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/transition"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        },
+        "actions": {
+          "description": "The buttons of the step.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/wizardButtons"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\["
+            }
+          ]
+        }
+      }
+    },
+    "wizardSteps": {
+      "description": "The steps of a wizard.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "A step of a wizard.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/wizardStep"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
+    },
+    "wizards": {
+      "description": "The wizards of an entity.",
+      "type": "object",
+      "additionalProperties": {
+        "description": "Asks for the fields of a record step by step.",
+        "anyOf": [
+          {
+            "$ref": "#/definitions/wizard"
+          },
+          {
+            "type": "string",
+            "pattern": "^\\["
+          }
+        ]
+      }
     }
-
   }
 }
