@@ -113,7 +113,11 @@
               "properties": {
                 "delete": {
                   "type": "string",
-                  "enum": [ "restrict" ]
+                  "enum": [ "noaction", "restrict", "cascade", "setnull", "setdefault" ]
+                },
+                "update": {
+                  "type": "string",
+                  "enum": [ "noaction", "restrict", "cascade", "setnull", "setdefault" ]
                 }
               }
             },
