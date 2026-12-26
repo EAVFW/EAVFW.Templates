@@ -31,6 +31,43 @@
       "FileRename": "__MainApp__",
       "isRequired": true
     },
+    "ui": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "What the portal is drawn with",
+      "defaultValue": "shadcn",
+      "choices": [
+        {
+          "choice": "shadcn",
+          "description": "shadcn/ui, with a light and a dark theme"
+        },
+        {
+          "choice": "fluent",
+          "description": "Fluent UI, for an app among the apps of Microsoft 365"
+        }
+      ]
+    },
+    "isShadcn": {
+      "type": "computed",
+      "value": "(ui == \"shadcn\")"
+    },
+    "signIn": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "How users sign in. The server must have the same, so use what dotnet new eavfw got",
+      "defaultValue": "microsoft",
+      "replaces": "__signIn__",
+      "choices": [
+        {
+          "choice": "microsoft",
+          "description": "With a work or school account from Microsoft"
+        },
+        {
+          "choice": "mail",
+          "description": "With a link in a mail"
+        }
+      ]
+    },
     "skipGitCommit": {
       "type": "parameter",
       "datatype": "bool",
@@ -59,9 +96,44 @@
         "**/.idea/**",
         "**/node_modules/**",
         "**/.git/**"
+      ],
+      "modifiers": [
+        {
+          "condition": "(isShadcn)",
+          "exclude": [
+            "**/src/look/fluent.tsx"
+          ],
+          "rename": {
+            "src/look/shadcn.tsx": "src/look.tsx"
+          }
+        },
+        {
+          "condition": "(!isShadcn)",
+          "exclude": [
+            "**/src/look/shadcn.tsx",
+            "**/tailwind.config.js",
+            "**/postcss.config.js"
+          ],
+          "rename": {
+            "src/look/fluent.tsx": "src/look.tsx"
+          }
+        }
       ]
     }
   ],
+  "SpecialCustomOperations": {
+    "**/*.tsx": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "style": "line",
+            "token": "//"
+          }
+        }
+      ]
+    }
+  },
   "postActions": [
     {
       "condition": "(!skipCertGen)",
