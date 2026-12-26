@@ -1,68 +1,98 @@
-# Copilot instructions
+# __EAVFW__
 
-This EAVFW project is set up to use Aspire. Aspire is an orchestrator for the entire application and will take care of configuring dependencies, building, and running the application. The resources that make up the application are defined in `apps/__EAVFW__.AppHost/AppHost.cs` including application code and external dependencies.
+An EAVFW app. The data model is in `src/__EAVFW__.Models/manifest.json`, and the tables, the C# classes, the API and the portal are made from it. Most changes are a change in that file and no code.
 
-## EAVFW-Specific Notes
+## Commands
 
-1. **Double-build requirement**: EAVFW projects require two build passes. The first build generates the manifest types from your model definitions. The second build compiles the application with those generated types. This is handled automatically by Aspire when you run the application.
-2. **EAV model resources**: The EAV model handles database schema generation and migrations automatically. When you add entities or attributes to your manifest, the framework will update the database schema on startup.
-3. **Main entry point**: Use `aspire run` to start the application. This will orchestrate all resources including the web app, database, and any other services defined in the AppHost.
-4. **Manifest-driven development**: EAVFW applications are model-driven. Changes to entities, forms, and views are defined in the manifest files and reflected automatically in the running application.
+| To | Run, from the root |
+| --- | --- |
+| make the complete manifest | `npm run gm` |
+| build | `dotnet build` |
+| start | `dotnet run --project apps/__EAVFW__.AppHost --launch-profile http` |
+| test, with a browser | `dotnet test tests/__EAVFW__.AppHost.Tests` |
 
-## General recommendations for working with Aspire
-1. Before making any changes always run the apphost using `aspire run` and inspect the state of resources to make sure you are building from a known state.
-1. Changes to the _apphost.cs_ file will require a restart of the application to take effect.
-2. Make changes incrementally and run the aspire application using the `aspire run` command to validate changes.
-3. Use the Aspire MCP tools to check the status of resources and debug issues.
+Run `npm run gm` before the first build and after each change in the manifest. After a clone, run `dotnet tool restore` before it. Without the complete manifest the first build stops with "Please build again".
 
-## Running the application
-To run the application run the following command:
+The start command keeps running. The app is at http://localhost:5100 and the dashboard at http://localhost:15100. Docker must be running, for the mail server.
 
+## What to edit
+
+| Edit | For |
+| --- | --- |
+| `src/__EAVFW__.Models/manifest.json` | Entities, attributes, forms, views, navigation. `manifest.schema.json` has the words |
+| `src/__EAVFW__.BusinessLogic` | C# plugins that run when a record is saved |
+| `apps/__EAVFW__.__MainApp__/Startup.cs` | Services, sign-in, your own endpoints |
+| `apps/__EAVFW__.__MainApp__/src/components` | Your own controls in the portal |
+| `apps/__EAVFW__.AppHost/AppHost.cs` | What starts together with the app |
+
+These are made for you. Do not edit them, and do not commit those that git ignores:
+
+- `src/__EAVFW__.Models/obj/manifest.g.json`, by `npm run gm`. Read it to see the complete model, with the names the API uses.
+- `src/__EAVFW__.Models/Generated`, the C# classes of the entities, by the build.
+- `apps/__EAVFW__.__MainApp__/.next` and `wwwroot`, the built portal.
+- `src/__EAVFW__.Models/manifests`, earlier versions of the model. Commit them, never change them, and put nothing else there.
+
+`Startup.g.cs` comes from the template. Put your own code in `Startup.cs`.
+
+## The manifest
+
+```json
+"entities": {
+  "Customer": {
+    "pluralName": "Customers",
+    "sitemap": { "app": "DefaultApp", "area": "Sales", "group": "Customers" },
+    "attributes": {
+      "Name": { "isPrimaryField": true, "type": { "type": "text", "maxLength": 100 } }
+    }
+  },
+  "Order": {
+    "pluralName": "Orders",
+    "sitemap": { "app": "DefaultApp", "area": "Sales", "group": "Customers" },
+    "attributes": {
+      "Number": { "isPrimaryField": true, "type": { "type": "text", "maxLength": 20 } },
+      "Customer": {
+        "type": {
+          "type": "lookup",
+          "referenceType": "Customer",
+          "cascade": { "delete": "restrict" }
+        }
+      }
+    }
+  }
+}
 ```
-aspire run
-```
 
-If there is already an instance of the application running it will prompt to stop the existing instance. You only need to restart the application if code in `apphost.cs` is changed, but if you experience problems it can be useful to reset everything to the starting state.
+- The name of an attribute is its key. The key gives the column and the name in the API. A new key is a new, empty column.
+- Give each entity one attribute with `isPrimaryField`. It is the name of the record in lists and lookups.
+- An entity without `sitemap` is not in the navigation. `app` is a key in `apps`.
+- `lookup` points at one record. `referenceType` is the key of the entity. The column is the key with `Id` at the end.
+- To list the orders on the form of the customer, put `forms` in the `type` of the lookup, with the key of the form, `tab`, `column` and `section`.
+- `polylookup` points at a record of one of several entities.
+- `cascade` has `delete` and `update`, with `noaction`, `restrict`, `cascade`, `setnull` or `setdefault`.
+<!--#if (hasSecurityModel) -->
+- `Identity`, `SystemUser`, `SecurityGroup` and `SecurityRole` come from the extensions. Do not define them again. The complete manifest has them.
+<!--#endif -->
 
-## Checking resources
-To check the status of resources defined in the app model use the _list resources_ tool. This will show you the current state of each resource and if there are any issues. If a resource is not running as expected you can use the _execute resource command_ tool to restart it or perform other actions.
+## Change the tables
 
-## Listing integrations
-IMPORTANT! When a user asks you to add a resource to the app model you should first use the _list integrations_ tool to get a list of the current versions of all the available integrations. You should try to use the version of the integration which aligns with the version of the Aspire.AppHost.Sdk. Some integration versions may have a preview suffix. Once you have identified the correct integration you should always use the _get integration docs_ tool to fetch the latest documentation for the integration and follow the links to get additional guidance.
+The framework compares versions of the manifest, so there are no migrations to write. A version runs once in a database. If a new column does not come, the version is the same as before.
 
-## Debugging issues
-IMPORTANT! Aspire is designed to capture rich logs and telemetry for all resources defined in the app model. Use the following diagnostic tools when debugging issues with the application before making changes to make sure you are focusing on the right things.
+While nobody else has a database, delete it and start again. Otherwise keep the version first:
 
-1. _list structured logs_; use this tool to get details about structured logs.
-2. _list console logs_; use this tool to get details about console logs.
-3. _list traces_; use this tool to get details about traces.
-4. _list trace structured logs_; use this tool to get logs related to a trace
+1. `npm run gm`, and commit.
+2. `dotnet tool run eavfw-manifest manifest new-migration src/__EAVFW__.Models`. Make the folder `manifests` there first, if it is missing.
+3. Change `manifest.json`, run `npm run gm` and start the app.
 
-## Other Aspire MCP tools
+README.md has the commands for a database on a server.
+<!--#if (hasSecurityModel) -->
 
-1. _select apphost_; use this tool if working with multiple app hosts within a workspace.
-2. _list apphosts_; use this tool to get details about active app hosts.
+## Sign in
 
-## Playwright MCP server
+Go to http://localhost:5100, write `__userEmail__` and press **Login**. The link is in a mail, in the web page of `mail-server` in the dashboard.
+<!--#endif -->
 
-The playwright MCP server has also been configured in this repository and you should use it to perform functional investigations of the resources defined in the app model as you work on the codebase. To get endpoints that can be used for navigation using the playwright MCP server use the list resources tool.
+## When it does not work
 
-## Updating the app host
-The user may request that you update the Aspire apphost. You can do this using the `aspire update` command. This will update the apphost to the latest version and some of the Aspire specific packages in referenced projects, however you may need to manually update other packages in the solution to ensure compatibility. You can consider using the `dotnet-outdated` with the users consent. To install the `dotnet-outdated` tool use the following command:
-
-```
-dotnet tool install --global dotnet-outdated-tool
-```
-
-## Persistent containers
-IMPORTANT! Consider avoiding persistent containers early during development to avoid creating state management issues when restarting the app.
-
-## Aspire workload
-IMPORTANT! The aspire workload is obsolete. You should never attempt to install or use the Aspire workload.
-
-## Official documentation
-IMPORTANT! Always prefer official documentation when available. The following sites contain the official documentation for Aspire and related components
-
-1. https://aspire.dev
-2. https://learn.microsoft.com/dotnet/aspire
-3. https://nuget.org (for specific integration package details)
+- Classes of entities are missing: run `npm run gm` and build again.
+- The app waits in the dashboard: read the log of the first resource above it that is not finished.
+- A port is in use: change it in `Properties/launchSettings.json` in both projects in `apps`.

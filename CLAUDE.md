@@ -42,15 +42,18 @@ Scaffolds the complete solution structure: C# projects, manifest, models, busine
 | `--databaseName` | `__databaseName__` | `databaseName` | Yes | Database name for scripts and connection strings |
 | `--schemaName` | `__databaseSchema__` | `dbo` | No | Database schema name |
 | `--dataSource` | (conditional) | `sqlserver` | No | The database: `sqlserver`, `postgresql` or `sqlite` |
-| `--yourUserEmail` | `__userEmail__` | `pks@delegate.dk` | No | Initial admin email for DB seeding |
-| `--yourUserName` | `__userName__` | `Poul Kjeldager` | No | Initial admin username |
-| `--yourUserPrincipalName` | `__userPrincipalName__` | `PoulKjeldagerSørensen` | No | Admin UPN |
-| `--sendgrid_api_token` | `__sendgrid_api_token__` | (none) | No | SendGrid API token for email |
+| `--yourUserEmail` | `__userEmail__` | `admin@example.test` | No | Initial admin email for DB seeding |
+| `--yourUserName` | `__userName__` | `Admin` | No | Initial admin username |
+| `--yourUserPrincipalName` | `__userPrincipalName__` | `admin` | No | Admin UPN, used in the command in the README that sets up a database on a server |
+| `--sendgrid_api_token` | `__sendgrid_api_token__` | (none) | No | SendGrid API key for email. Goes to the user secrets, never to a commit |
 | `--dotnetSDK` | `__DOTNET__SDK__VERSION__` | `10.0.100` | No | .NET SDK version |
 | `--targetFramework` | `__TARGET_FRAMEWORK__` | `net10.0` | No | Target framework |
 | `--withSecurityModel` | (conditional) | `true` | No | Install EAVFW.Extensions.SecurityModel |
-| `--withDocuments` | (conditional) | `true` | No | Install EAVFW.Extensions.Documents |
-| `--withConfiguration` | (conditional) | `true` | No | Install EAVFW.Extensions.Configuration |
+| `--withDocuments` | (conditional) | `true` | No | Install EAVFW.Extensions.Documents. Needs the security model |
+| `--withConfiguration` | (conditional) | `true` | No | Install EAVFW.Extensions.Configuration. Needs the security model |
+| `--withManifestGeneration` | (conditional) | `true` | No | Run `npm run gm`, so the first build works |
+| `--skipExtensions` | (conditional) | `false` | No | Install none of the extensions |
+| `--skipRestoreNoCache` | (conditional) | `false` | No | Skip `dotnet tool restore`. Use it with `--skipExtensions` |
 | `--skipRestore` | (conditional) | `false` | No | Skip NuGet restore |
 | `--skipPortal` | (conditional) | `false` | No | Skip UI portal setup |
 | `--skipGitCommit` | (conditional) | `false` | No | Skip git init + commit |
@@ -79,7 +82,8 @@ Scaffolds the complete solution structure: C# projects, manifest, models, busine
 ├── tests/
 │   └── {namespace}.AppHost.Tests/    — E2E Playwright integration tests
 ├── scripts/
-│   └── {namespace}.HelperScripts/    — Setup and utility scripts
+│   ├── setup.js                      — Portal, manifest and commits, run by the template
+│   └── {namespace}.HelperScripts/    — Project for scripts of your own
 ├── package.json                      — npm workspace root + build scripts
 ├── global.json                       — .NET SDK version pin
 └── .config/dotnet-tools.json         — eavfw-manifest CLI tool
@@ -101,15 +105,16 @@ The AppHost references `EAVFramework.Extensions.Aspire.Hosting` — via NuGet wh
 
 #### Post-Actions (in order)
 
-1. `git init && git checkout -b main && git add . && git commit`
-2. `dotnet restore` on solution
+1. With `--sendgrid_api_token`: `scripts/set-mail-password.js` puts the key in the user secrets, and `scripts/cleanup-secrets.js` deletes both scripts. Before the first commit, because the script contains the key
+2. `scripts/setup.js start`: `git init` and the first commit
 3. `dotnet tool restore --no-cache`
 4. Install EAVFW extensions (SecurityModel, Documents, Configuration)
-5. Set SMTP password via script
-6. Run portal setup script (`scripts/setup.cmd`)
-7. Final git commit
+5. `dotnet restore` on solution, after the extensions so that the lock files are right
+6. `scripts/setup.js finish`: the `eavfw-nextjs` template, `npm run gm`, and the second commit
 
-**Note:** Post-actions currently use `cmd.exe` — they are Windows-oriented. This is an area for improvement (cross-platform support).
+Post-actions run on Linux, macOS and Windows. They start a program without a shell, so use `git`, `node` and `dotnet` there, and call `npm` from a Node script. Placeholders are replaced in files and not in the arguments of a post-action: put a command that needs one in a script.
+
+Conditions on the extensions use `hasSecurityModel`, `hasDocuments` and `hasConfiguration`. They are computed from the options, since documents and configuration need the security model.
 
 ### 2. `eavfw-nextjs` (NextJS Frontend Template)
 
@@ -176,7 +181,7 @@ The `dotnet new` engine replaces these placeholders in all files:
 
 C# files use `#if` preprocessor directives:
 ```csharp
-#if (withSecurityModel)
+#if (hasSecurityModel)
 using EAVFW.Extensions.SecurityModel;
 #endif
 ```
@@ -189,15 +194,9 @@ Published as `EAVFW.Templates` on NuGet. The `eavfw.csproj` in the root is the p
 
 ```bash
 # Full scaffold
-dotnet new eavfw --namespace GjellerVand --appName Portal --databaseName GjellerVand \
-  --schemaName dbo --yourUserEmail poul@kjeldager.com --allow-scripts yes
+dotnet new eavfw --namespace Acme --appName Portal --databaseName acme \
+  --schemaName dbo --yourUserEmail admin@example.test --allow-scripts yes
 
-# Then inside the scaffolded project, add NextJS
-dotnet new eavfw-nextjs --namespace GjellerVand --appName Portal
-
-# Install npm dependencies
-npm install --force
-
-# Build
-npm run build
+# Start it. This installs the npm packages and builds the portal too
+dotnet run --project apps/Acme.AppHost --launch-profile http
 ```
