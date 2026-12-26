@@ -36,8 +36,14 @@ const steps = {
 //#if (!skipPortal)
         run('npm run eavfw-nextjs');
 //#endif
+//#if (!skipRestoreNoCache)
+        run('dotnet tool restore');
+//#endif
 //#if (generatesManifest)
-        run('npm run gm');
+        run('dotnet eavfw generate');
+//#endif
+//#if (!skipRestoreNoCache)
+        run('dotnet eavfw skill');
 //#endif
 //#if (!skipGitCommit)
 //#if (!skipPortal)

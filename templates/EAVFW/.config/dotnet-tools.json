@@ -2,6 +2,12 @@
   "version": 1,
   "isRoot": true,
   "tools": {
+    "eavfw": {
+      "version": "4.2.0",
+      "commands": [
+        "eavfw"
+      ]
+    },
     "eavfw.extensions.manifest.manifestenrichertool": {
       "version": "4.2.0",
       "commands": [

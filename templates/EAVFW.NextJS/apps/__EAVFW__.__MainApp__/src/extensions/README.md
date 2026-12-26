@@ -25,5 +25,5 @@ The app draws lists and forms from `manifest.json`. What you add yourself goes i
 
 3. Link to it with `navigate` from `useNavigation`, or write `/my-page/` in the browser.
 
-Run `npm run gm` after a change of the manifest. Dashboards, checks before a save and more are in
+Run `dotnet eavfw generate` after a change of the manifest. Dashboards, checks before a save and more are in
 [the documentation](https://github.com/EAVFW/EAVFW).

@@ -184,12 +184,12 @@
     "skipRestoreNoCache": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "Skips dotnet tool restore --no-cache, which gets eavfw-manifest. The extensions and the manifest need it, so use it with skipExtensions",
+      "description": "Skips dotnet tool restore --no-cache, which gets eavfw and eavfw-manifest. The extensions, the manifest and the skill for coding agents need them, so use it with skipExtensions",
       "defaultValue": "false"
     },
     "withManifestGeneration": {
       "type": "parameter",
-      "description": "Makes obj/manifest.g.json with npm run gm, so the first build works. Needs the tools, see skipRestoreNoCache",
+      "description": "Makes obj/manifest.g.json with dotnet eavfw generate, so the first build works. Needs the tools, see skipRestoreNoCache",
       "datatype": "bool",
       "defaultValue": "true",
       "isRequired": false
@@ -337,7 +337,7 @@
         },
         {
           "condition": "(!hasSecurityModel)",
-          "exclude": [ "**/testusers.json", ".claude/skills/add-test-users/**" ]
+          "exclude": [ "**/testusers.json" ]
         },
         {
           "condition": "(!isMicrosoft)",
@@ -484,7 +484,7 @@
       }
     },
     {
-      "condition": "(!skipPortal || generatesManifest || !skipGitCommit)",
+      "condition": "(!skipPortal || !skipRestoreNoCache || !skipGitCommit)",
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
       "args": {
         "executable": "node",
@@ -498,7 +498,7 @@
         }
       ],
       "continueOnError": false,
-      "description": "Add the portal, make the manifest and commit"
+      "description": "Add the portal, the manifest and the skill for coding agents, and commit"
     },
     {
       "condition": "(skipPortal)",

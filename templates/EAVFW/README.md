@@ -19,7 +19,7 @@ It starts the database, a mail server for tests and the app, and gives you a lin
 
 The first start installs the npm packages and builds the portal. That takes several minutes, and the dashboard shows how far it is. It also makes `package-lock.json`: commit it.
 
-After a clone, run `dotnet tool restore` and `npm run gm` first. `npm run gm` makes `src/__EAVFW__.Models/obj/manifest.g.json`, which is not in git.
+After a clone, run `dotnet tool restore` and `dotnet eavfw generate` first. The second one checks the manifest and makes `src/__EAVFW__.Models/obj/manifest.g.json`, which is not in git.
 
 <!--#if (hasSecurityModel) -->
 ## Sign in
@@ -72,9 +72,17 @@ The ports are in `Properties/launchSettings.json` of the two projects in `apps`.
 | `apps/__EAVFW__.__MainApp__` | The app: the API in `Startup.cs`, the portal in `src` |
 | `apps/__EAVFW__.AppHost` | Starts everything on your machine |
 | `tests/__EAVFW__.AppHost.Tests` | A test that starts the app, signs in and saves a record |
-| `.claude/skills` | How to do common tasks, for a coding agent |
+| `.claude/skills/eavfw`, `.agents/skills/eavfw` | How to work on the app, for a coding agent. `dotnet eavfw skill` writes it |
 
-[AGENTS.md](AGENTS.md) says more about the manifest, and is written for coding agents too. With `.mcp.json` an agent can read the state and the logs of the running app.
+[AGENTS.md](AGENTS.md) is what a coding agent reads first. With `.mcp.json` an agent can read the state and the logs of the running app.
+
+## Check
+
+```bash
+npm run lint
+```
+
+It checks the manifest and the code of the portal. `dotnet build` checks the C# code. Its warnings from EAVFW begin with `EAVFW`.
 
 ## Test
 
@@ -87,15 +95,14 @@ The test uses the ports and the database of the app, so stop the app first. Its 
 
 ## Change the model
 
-A version of the model runs once in a database. So keep the version you have before you change the model:
+Ask your coding agent, for example "add customers, with a phone number", or do it yourself:
 
-```bash
-aspire stop
-npm run gm
-dotnet tool run eavfw-manifest manifest new-migration src/__EAVFW__.Models
-```
+1. If the tables will change, run `dotnet eavfw new-version`. A database runs each version of the model once. The command keeps the version you have in `src/__EAVFW__.Models/manifests` and begins the next.
+2. Change `src/__EAVFW__.Models/manifest.json`.
+3. Run `dotnet eavfw generate`. It checks the manifest, makes the complete one and says what changes in the tables. If it finds an error it stops: correct it and run it again.
+4. Run `aspire stop` and `aspire start`.
 
-The command keeps the version in `src/__EAVFW__.Models/manifests` and raises the number in `manifest.json`. Then change `manifest.json`, run `npm run gm` and `aspire start`. Commit the files in `manifests`, and keep nothing else in that folder.
+Commit the files in `manifests`, and keep nothing else in that folder.
 
 <!--#if (!hasSecurityModel) -->
 The AppHost does not change the tables of this app. Run the commands below.

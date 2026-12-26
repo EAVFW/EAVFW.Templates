@@ -5,7 +5,8 @@
     "apps/__EAVFW__.__MainApp__"
   ],
   "scripts": {
-    "gm": "dotnet msbuild ./src/__EAVFW__.Models/__EAVFW__.Models.csproj /target:GenerateManifest",
+    "gm": "dotnet eavfw generate",
+    "lint": "dotnet eavfw lint && npm run lint --prefix apps/__EAVFW__.__MainApp__",
 
     "build": "npm run gm && npm run build-app && npm run build-api",
     "build-app": "npm run build --prefix apps/__EAVFW__.__MainApp__",
