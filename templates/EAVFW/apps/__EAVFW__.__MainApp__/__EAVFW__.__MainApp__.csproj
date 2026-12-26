@@ -34,6 +34,10 @@
          
     </ItemGroup>
 
+    <!--The rules for C# compare the workflows in the manifest with those in Startup.cs-->
+    <ItemGroup>
+        <AdditionalFiles Include="..\..\src\__EAVFW__.Models\obj\manifest.g.json" Condition="Exists('..\..\src\__EAVFW__.Models\obj\manifest.g.json')" />
+    </ItemGroup>
     
     <ItemGroup>
         <ProjectReference Include="..\..\src\__EAVFW__.BusinessLogic\__EAVFW__.BusinessLogic.csproj" />

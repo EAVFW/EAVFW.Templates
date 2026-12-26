@@ -60,7 +60,8 @@
 
     <ItemGroup Condition="$(RemoteEAVFramework) != 'false'">
         <PackageReference Include="EAVFramework" Version="$(EAVFrameworkVersion)" />
-        <PackageReference OutputItemType="Analyzer" ReferenceOutputAssembly="false" Include="EAVFramework.SourceGenerator" Version="$(EAVFrameworkVersion)" />
+        <!--It also has rules for your C# code. PrivateAssets="none" lets them reach the projects that use this one-->
+        <PackageReference OutputItemType="Analyzer" ReferenceOutputAssembly="false" Include="EAVFramework.SourceGenerator" Version="$(EAVFrameworkVersion)" PrivateAssets="none" />
     </ItemGroup>
 
 
