@@ -45,11 +45,6 @@ public class PortalLoginTests
         await _app.ResourceNotifications
             .WaitForResourceHealthyAsync(Portal, WaitBehavior.StopOnResourceUnavailable)
             .WaitAsync(StartTimeout);
-#if (hasSecurityModel && !isMicrosoft)
-        await _app.ResourceNotifications
-            .WaitForResourceHealthyAsync("mail-server", WaitBehavior.StopOnResourceUnavailable)
-            .WaitAsync(StartTimeout);
-#endif
     }
 
     [ClassCleanup(ClassCleanupBehavior.EndOfClass)]

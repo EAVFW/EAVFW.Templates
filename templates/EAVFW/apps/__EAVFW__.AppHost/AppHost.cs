@@ -80,6 +80,12 @@ if (builder.ExecutionContext.IsRunMode)
         .WaitFor(tenant);
 }
 #endif
+#if (hasSecurityModel && !isMicrosoft)
+
+// The link to sign in with comes in a mail, so the app starts after its mail server.
+if (builder.ExecutionContext.IsRunMode)
+    portal.WaitFor(builder.CreateResourceBuilder(builder.Resources.OfType<ContainerResource>().Single(r => r.Name == "mail-server")));
+#endif
 
 // Only on this machine. What the AppHost publishes runs in Production, and demands its settings.
 if (builder.ExecutionContext.IsRunMode)
