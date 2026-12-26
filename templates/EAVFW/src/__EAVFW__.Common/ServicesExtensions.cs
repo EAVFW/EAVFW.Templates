@@ -28,7 +28,8 @@ namespace __EAVFW__.Common
                     config.GetValue<string>(hostConfigName, hostDefaultValue),
                     config.GetValue<int>(hostPortConfigName, hostPortDefaultValue))
                 {
-                    Credentials = new NetworkCredential(credentialUserNameDefaultValue,
+                    EnableSsl = config.GetValue<bool>("Smtp:EnableSsl"),
+                    Credentials = new NetworkCredential(config.GetValue<string>("Smtp:Username", credentialUserNameDefaultValue),
                         config.GetValue<string>(credentialConfigName, credentialDefaultValue))
                 };
             });
