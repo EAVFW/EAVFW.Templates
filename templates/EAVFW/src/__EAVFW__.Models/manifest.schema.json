@@ -31,7 +31,7 @@
                 {
                   "type": "object",
                   "properties": {
-                    "visible": { "type": "boolean" },
+                    "visible": { "type": [ "boolean", "string" ] },
                     "type": {
                       "type": "object",
                       "$ref": "#/definitions/AttributeTypeDefinition"
@@ -55,7 +55,7 @@
           }
         }
       },
-      "required": [ "type", "name", "columns" ]
+      "required": [ "type", "columns" ]
     },
     "ChoiseDefinition": {
       "anyOf": [
@@ -76,32 +76,47 @@
       ]
 
     },
+    "AttributeTypeName": {
+      "type": "string",
+      "enum": [
+        "string", "text", "multilinetext", "integer", "decimal", "boolean", "date", "datetime", "time", "choice", "choices",
+        "lookup", "polylookup", "binary", "guid", "point", "customer",
+        "Text", "MultilineText", "DateTime", "Choice", "Choices"
+      ]
+    },
+    "CascadeAction": {
+      "type": "string",
+      "enum": [ "noaction", "restrict", "cascade", "setnull", "setdefault" ]
+    },
     "AttributeTypeDefinition": {
       "anyOf": [
+        { "$ref": "#/definitions/AttributeTypeName" },
         {
           "type": "string",
-          "enum": [ "Text", "MultilineText", "boolean", "integer", "DateTime", "decimal" ]
-
+          "pattern": "^\\[.*\\]$"
         },
         {
           "type": "object",
           "properties": {
-            "type": {
-              "type": "string",
-              "enum": [ "Text" ]
-            },
+            "type": { "$ref": "#/definitions/AttributeTypeName" },
+            "required": { "type": "boolean" },
             "format": {
-              "type": "string",
-              "enum": [ "Email", "Text", "TextArea", "Url", "TickerSymbol", "PhoneticGuide", "VersionNumber", "Phone" ]
-            }
-          }
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "enum": [ "lookup" ]
+              "anyOf": [
+                { "enum": [ "email", "phone", "url" ] },
+                { "type": "string" }
+              ]
+            },
+            "minLength": { "type": "integer" },
+            "maxLength": { "type": "integer" },
+            "minimum": { "type": "number" },
+            "exclusiveMinimum": { "type": "number" },
+            "maximum": { "type": "number" },
+            "exclusiveMaximum": { "type": "number" },
+            "decimals": { "type": "integer" },
+            "name": { "type": "string" },
+            "options": {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/definitions/ChoiseDefinition" }
             },
             "referenceType": { "type": "string" },
             "behavior": {
@@ -111,10 +126,8 @@
             "cascade": {
               "type": "object",
               "properties": {
-                "delete": {
-                  "type": "string",
-                  "enum": [ "restrict" ]
-                }
+                "delete": { "$ref": "#/definitions/CascadeAction" },
+                "update": { "$ref": "#/definitions/CascadeAction" }
               }
             },
             "forms": {
@@ -126,7 +139,7 @@
                   "form": { "type": "string" },
                   "tab": { "type": "string" },
                   "column": { "type": "string" },
-                  "visible": { "type": ["boolean", "string"]},
+                  "visible": { "type": [ "boolean", "string" ] },
                   "section": { "type": "string" },
                   "sectionOrder": { "type": "integer" },
                   "view": { "type": "string" }
@@ -134,89 +147,6 @@
               }
             }
           }
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "enum": [ "Choices", "Choice" ]
-            },
-            "name": { "type": "string" },
-            "options": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "object",
-                "$ref": "#/definitions/ChoiseDefinition"
-              }
-            }
-          },
-          "required": [ "name" ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "enum": [ "Text", "MultilineText", "status", "state" ]
-            },
-            "minLength": { "type": "number" },
-            "maxLength": { "type": "integer" }
-          },
-          "required": [
-            "type"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "enum": [
-                "integer"
-              ]
-            },
-            "minimum": {
-              "type": "integer"
-            },
-            "exclusiveMinimum": {
-              "type": "integer"
-            },
-            "maximum": {
-              "type": "integer"
-            },
-            "exclusiveMaximum": {
-              "type": "integer"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "enum": [
-                "decimal"
-              ]
-            },
-            "minimum": {
-              "type": "number"
-            },
-            "exclusiveMinimum": {
-              "type": "number"
-            },
-            "maximum": {
-              "type": "number"
-            },
-            "exclusiveMaximum": {
-              "type": "number"
-            },
-            "decimals": {
-              "type": "integer"
-            }
-          },
-          "additionalProperties": false
         }
       ]
     },
@@ -233,7 +163,7 @@
           "anyOf": [
             { "type": "boolean" },
             { "type": "string" },
-            { "type": "integer" }
+            { "type": "number" }
           ]
         }
 

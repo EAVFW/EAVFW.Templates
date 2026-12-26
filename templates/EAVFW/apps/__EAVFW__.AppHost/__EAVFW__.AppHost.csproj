@@ -1,0 +1,44 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.1.3">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>__TARGET_FRAMEWORK__</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>__UserSecretsId__-apphost</UserSecretsId>
+  </PropertyGroup>
+
+<!--#if (isSqlServer) -->
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.SqlServer" Version="13.1.3" />
+    <PackageReference Include="CommunityToolkit.Aspire.Hosting.SqlServer.Extensions" Version="13.1.1" />
+    <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.2.70" />
+  </ItemGroup>
+<!--#endif -->
+
+  <!--USE EAVFramework.Extensions.Aspire.Hosting from NuGet or Locally-->
+  <ItemGroup Condition="$(UseEAVFromNuget) != 'true'">
+    <ProjectReference IsAspireProjectResource="False" Include="$(LocalEAVFrameworkPath)\aspire\EAVFramework.Extensions.Aspire.Hosting\EAVFramework.Extensions.Aspire.Hosting.csproj" />
+<!--#if (isPostgreSql) -->
+    <ProjectReference IsAspireProjectResource="False" Include="$(LocalEAVFrameworkPath)\aspire\EAVFramework.Extensions.Aspire.Hosting.PostgreSql\EAVFramework.Extensions.Aspire.Hosting.PostgreSql.csproj" />
+<!--#elseif (isSqlite) -->
+    <ProjectReference IsAspireProjectResource="False" Include="$(LocalEAVFrameworkPath)\aspire\EAVFramework.Extensions.Aspire.Hosting.Sqlite\EAVFramework.Extensions.Aspire.Hosting.Sqlite.csproj" />
+<!--#endif -->
+  </ItemGroup>
+
+  <ItemGroup Condition="$(UseEAVFromNuget) == 'true'">
+    <PackageReference Include="EAVFramework.Extensions.Aspire.Hosting" Version="$(EAVFrameworkVersion)" />
+<!--#if (isPostgreSql) -->
+    <PackageReference Include="EAVFramework.Extensions.Aspire.Hosting.PostgreSql" Version="$(EAVFrameworkVersion)" />
+<!--#elseif (isSqlite) -->
+    <PackageReference Include="EAVFramework.Extensions.Aspire.Hosting.Sqlite" Version="$(EAVFrameworkVersion)" />
+<!--#endif -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference IsAspireProjectResource="false" Include="..\..\src\__EAVFW__.Models\__EAVFW__.Models.csproj" />
+    <ProjectReference Include="..\..\src\__EAVFW__.Models\__EAVFW__.Models.csproj" />
+    <ProjectReference Include="..\__EAVFW__.__MainApp__\__EAVFW__.__MainApp__.csproj" />
+  </ItemGroup>
+
+</Project>

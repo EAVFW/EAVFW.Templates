@@ -40,8 +40,6 @@ if [[ "${doServerExist}" = "[]" ]]; then
 
 	az sql server create --admin-password "$dbpass" --admin-user $sqladminusername --name $sqlservername
     az sql server firewall-rule create -s $sqlservername -n AzureIP --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
-    #
-    #azureaduser=$(az ad user list --filter "userPrincipalName eq 'KONS-PKS@dlf.org'" --query [].objectId --output tsv)
     az sql server ad-admin create --server-name $sqlservername --display-name ${dbinituser} --object-id "${dbinituserid}"
 fi
 
@@ -91,9 +89,7 @@ echo "Configure SQL DB"
 sqlinfo=$(az sql server show --name $sqlservername)
 #sqlcmd -d ${sqldbname} -S $(echo "$sqlinfo" | jq -r '.fullyQualifiedDomainName') -U $sqladminusername -P "$(az keyvault secret show --name sql-$sqladminusername --vault-name ${keyVaultName} --query 'value' -o tsv)" -v WebAppName="${AppName}" -i sqlinit.sql 
 sqlserverdomainname=$(echo "$sqlinfo" | jq -r '.fullyQualifiedDomainName')
-#sqlcmd -d ${sqldbname} -S ${sqlserverdomainname} -G -U ${dbinituser} -P "${dbinitpassword}" -v WebAppName="${AppName}" -v schema="dlf_${projectEnv}"  -i sqlinit.sql
-#sqlcmd -d ${sqldbname} -S ${sqlserverdomainname} -G -U ${dbinituser} -P "${dbinitpassword}" -v schema="dlf_${projectEnv}" -i db-migrations.sql
-sqlcmd -d ${sqldbname} -S ${sqlserverdomainname} -G -U ${dbinituser} -P "${dbinitpassword}" -I -v DBName=${sqldbname} -v DBSchema="__EAVFW___${projectEnv}" -v SystemAdminSecurityGroupId=1b714972-8d0a-4feb-b166-08d93c6ae328 -v UserGuid=1b714972-8d0a-4feb-b166-08d93c6ae329 -v UserName="Poul Kjeldager" -v UserEmail=pks@delegate.dk -i init.sql -i init-systemadmin.sql
+sqlcmd -d ${sqldbname} -S ${sqlserverdomainname} -G -U ${dbinituser} -P "${dbinitpassword}" -I -v DBName=${sqldbname} -v DBSchema="__EAVFW___${projectEnv}" -v SystemAdminSecurityGroupId=1b714972-8d0a-4feb-b166-08d93c6ae328 -v UserGuid=1b714972-8d0a-4feb-b166-08d93c6ae329 -v UserName="${initialUserName:-Admin}" -v UserEmail="${initialUserEmail:-admin@example.test}" -i init.sql -i init-systemadmin.sql
 
 defaultHostName=$(az webapp show --name ${AppName} | jq -r '.defaultHostName')
 

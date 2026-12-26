@@ -12,19 +12,34 @@
         <PackageReference Include="Microsoft.Azure.Services.AppAuthentication" Version="1.6.2" />
         <PackageReference Include="Hangfire.AspNetCore" Version="1.7.33" />
         <PackageReference Include="Hangfire.Core" Version="1.7.33" />
+<!--#if (isSqlServer) -->
         <PackageReference Include="Hangfire.SqlServer" Version="1.7.33" />
-        <PackageReference Include="MailKit" Version="3.5.0" />
+<!--#endif -->
+        <PackageReference Include="MailKit" Version="5.2.0" />
+        <PackageReference Include="OpenTelemetry.Api" Version="1.22.0" />
         <PackageReference Include="Serilog.Enrichers.CorrelationId" Version="3.0.1" />
+<!--#if (isSqlServer) -->
         <PackageReference Include="Serilog.Sinks.Mssqlserver" Version="6.2.0" />
+<!--#endif -->
     </ItemGroup>
 
-    <ItemGroup Condition="$(RemoteEAVFramework) == 'false'">
+    <ItemGroup Condition="$(UseEAVFromNuget) == 'false'">
         <ProjectReference Include="$(LocalEAVFrameworkPath)\src\EAVFramework.csproj" />
+<!--#if (isPostgreSql) -->
+        <ProjectReference Include="$(LocalEAVFrameworkPath)\providers\EAVFramework.PostgreSql\EAVFramework.PostgreSql.csproj" />
+<!--#elseif (isSqlite) -->
+        <ProjectReference Include="$(LocalEAVFrameworkPath)\providers\EAVFramework.Sqlite\EAVFramework.Sqlite.csproj" />
+<!--#endif -->
         <ProjectReference Include="$(LocalExternalpath)/EAVFW.Extensions.Infrastructure/src/EAVFW.Extensions.Infrastructure/EAVFW.Extensions.Infrastructure.csproj" />
     </ItemGroup>
 
-    <ItemGroup Condition="$(RemoteEAVFramework) != 'false'">
+    <ItemGroup Condition="$(UseEAVFromNuget) != 'false'">
         <PackageReference Include="EAVFramework" Version="$(EAVFrameworkVersion)" />
+<!--#if (isPostgreSql) -->
+        <PackageReference Include="EAVFramework.PostgreSql" Version="$(EAVFrameworkVersion)" />
+<!--#elseif (isSqlite) -->
+        <PackageReference Include="EAVFramework.Sqlite" Version="$(EAVFrameworkVersion)" />
+<!--#endif -->
         <PackageReference Include="EAVFW.Extensions.Infrastructure" Version="2.4.0" />
     </ItemGroup>
 </Project>

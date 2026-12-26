@@ -199,6 +199,9 @@ UpgradeLog*.htm
 *.mdf
 *.ldf
 
+# SQLite files
+.data/
+
 # Business Intelligence projects
 *.rdl.data
 *.bim.layout
@@ -246,9 +249,17 @@ logs/
 
 **/Generated/**/*
 
-mail-setpassword.cmd
+# Contains the SendGrid API key while the app is made
+scripts/set-mail-password.js
+
+# The certificate of scripts/gencert.js
+/.cert/RootCA.*
+/.cert/localhost.*
 
 .next
+.next-dev
 /apps/__EAVFW__.__MainApp__/wwwroot
 
 Directory.Build.Local.props
+
+videos/

@@ -1,9 +1,8 @@
 {
   "name": "__EAVFW__-__MainApp__",
-  "description": "Management Portal",
+  "description": "The portal of __EAVFW__",
   "version": "1.0.0",
   "private": true,
-  "author": "Poul Kjeldager Sørensen <pks@delegate.dk> (delegate.dk)",
   "license": "MIT",
   "keywords": [
     "eavfw"

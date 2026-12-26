@@ -13,6 +13,14 @@
      
   },
   "entities": {
-    
+//#if (!hasSecurityModel)
+    "Customer": {
+      "pluralName": "Customers",
+      "sitemap": { "app": "DefaultApp", "area": "Sales", "group": "Customers" },
+      "attributes": {
+        "Name": { "isPrimaryField": true, "type": { "type": "Text", "maxLength": 100 } }
+      }
+    }
+//#endif
   }
 }
