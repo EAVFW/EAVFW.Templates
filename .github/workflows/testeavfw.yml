@@ -1,55 +1,57 @@
 name: Build and Test EAVFW
 
+# Makes an app from the templates in this repository and builds it.
 on:
   workflow_call:
-    inputs:
-      dotnetversion:
-        required: false
-        default: '8.0.301'
-        type: string
-      nodeversion:
-        required: false
-        default: '20'
-        type: string
-      
+
 jobs:
   eavfw_job:
-    name: Build and Test EAVFW
-    runs-on: windows-latest
+    name: ${{ matrix.dataSource }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, dataSource: sqlserver }
+          - { os: ubuntu-latest, dataSource: postgresql }
+          - { os: ubuntu-latest, dataSource: sqlite }
+          - { os: windows-latest, dataSource: sqlite }
+          - { os: macos-latest, dataSource: sqlite }
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v2
-      
-      - uses: actions/setup-dotnet@v3
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ inputs.dotnetversion }}
-          global-json-file: ./global.json
+          dotnet-version: 10.0.x
 
-      - uses: actions/setup-node@v2
+      - uses: actions/setup-node@v4
         with:
-          node-version: ${{ inputs.nodeversion }}
-          
-      - name: install EAVFW template
-        run: dotnet new --install .\templates\EAVFW\
+          node-version: 20
 
-      - name: install EAVFW NextJS template
-        run: dotnet new --install .\templates\EAVFW.NextJS\
+      - name: Install the templates
+        run: dotnet new install ./templates/EAVFW ./templates/EAVFW.NextJS
 
-      - name: create directory for test project
-        run: mkdir ./../GithubEAVTestDirectory
+      # The template makes a Git repository for the app and commits to it.
+      - name: Set a name for the commits
+        run: |
+          git config --global user.name "EAVFW test"
+          git config --global user.email "test@example.test"
 
-      - name: create test project from template with no extensions
-        run: ( dotnet new --debug:rebuildcache) -and (dotnet new eavfw --namespace "GithubTestOrg" --appName "GithubTestApp" --databaseName "GithubTestDB" --skipGitCommit --allow-scripts yes --dotnetSDK ${{ inputs.dotnetversion }} --skipPortal)
-        working-directory: "./../GithubEAVTestDirectory"
+      # Outside this repository, so its global.json is not used.
+      - name: Make an app
+        run: |
+          mkdir ../my-crm
+          cd ../my-crm
+          dotnet new eavfw --namespace Crm --appName Portal --databaseName crm --dataSource ${{ matrix.dataSource }} --yourUserName "Ada Example" --yourUserEmail admin@example.test --allow-scripts yes
 
-      - name: create test web portal from template
-        run: dotnet new eavfw-nextjs --namespace "GithubTestOrg" --appName "GithubTestApp" --skipGitCommit --allow-scripts yes 
-        working-directory: "./../GithubEAVTestDirectory"
- 
-      - name: Install NPM
-        run: npm install --force
-        working-directory: "./../GithubEAVTestDirectory"
-        
-      - name: build and export web portal
+      - name: Install the npm packages
+        run: npm install
+        working-directory: ../my-crm
+
+      - name: Build the manifest, the portal and the server
         run: npm run build
-        working-directory: "./../GithubEAVTestDirectory"
+        working-directory: ../my-crm
