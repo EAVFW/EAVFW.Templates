@@ -6,7 +6,11 @@
   ],
   "scripts": {
     "gm": "dotnet eavfw generate",
+//#if (skipPortal)
+    "lint": "dotnet eavfw lint",
+//#else
     "lint": "dotnet eavfw lint && npm run lint --prefix apps/__EAVFW__.__MainApp__",
+//#endif
 
     "build": "npm run gm && npm run build-app && npm run build-api",
     "build-app": "npm run build --prefix apps/__EAVFW__.__MainApp__",
