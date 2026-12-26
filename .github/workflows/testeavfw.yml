@@ -16,6 +16,7 @@ jobs:
           - { os: ubuntu-latest, dataSource: postgresql }
           - { os: ubuntu-latest, dataSource: sqlite }
           - { os: ubuntu-latest, dataSource: sqlite, options: --signIn mail --ui fluent }
+          - { os: ubuntu-latest, dataSource: sqlite, options: --skipExtensions }
           - { os: windows-latest, dataSource: sqlite }
           - { os: macos-latest, dataSource: sqlite }
     defaults:
@@ -49,10 +50,26 @@ jobs:
           cd ../my-crm
           dotnet new eavfw --namespace Crm --appName Portal --databaseName crm --dataSource ${{ matrix.dataSource }} ${{ matrix.options }} --allow-scripts yes
 
+      - name: The manifest has no mistakes, and the app is complete
+        run: |
+          dotnet eavfw lint
+          dotnet eavfw generate
+          dotnet eavfw skill --check
+          git status --short
+          test -z "$(git status --porcelain)"
+        working-directory: ../my-crm
+
       - name: Install the npm packages
         run: npm install
         working-directory: ../my-crm
 
+      - name: The code of the portal has no mistakes
+        run: npm run lint
+        working-directory: ../my-crm
+
+      # A finding of the rules for C# stops the build.
       - name: Build the manifest, the portal and the server
         run: npm run build
+        env:
+          WarningsAsErrors: EAVFW001;EAVFW002;EAVFW003;EAVFW004;EAVFW005
         working-directory: ../my-crm
