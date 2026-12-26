@@ -23,6 +23,16 @@
 <!--#endif -->
     </ItemGroup>
 
+    <!--Newer than the versions the packages of the app ask for. Remove a line when they ask for the same or a newer one-->
+    <ItemGroup>
+        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+<!--#if (isSqlite) -->
+        <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
+<!--#elseif (isSqlServer) -->
+        <PackageReference Include="System.Data.SqlClient" Version="4.9.1" />
+<!--#endif -->
+    </ItemGroup>
+
     <ItemGroup Condition="$(UseEAVFromNuget) == 'false'">
         <ProjectReference Include="$(LocalEAVFrameworkPath)\src\EAVFramework.csproj" />
 <!--#if (isPostgreSql) -->
