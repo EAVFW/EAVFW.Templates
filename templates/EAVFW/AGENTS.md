@@ -14,6 +14,10 @@ An EAVFW app. The data model is in `src/__EAVFW__.Models/manifest.json`, and the
 Run `npm run gm` before the first build and after each change in the manifest. After a clone, run `dotnet tool restore` before it. Without the complete manifest the first build stops with "Please build again".
 
 The start command keeps running. The app is at http://localhost:5100 and the dashboard at http://localhost:15100. Docker must be running, for the mail server.
+<!--#if (!hasSecurityModel) -->
+
+This app is made without `EAVFW.Extensions.SecurityModel`: it has no users, no sign-in and no tables until you add them. README.md says more.
+<!--#endif -->
 
 ## What to edit
 

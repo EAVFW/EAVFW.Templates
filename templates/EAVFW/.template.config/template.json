@@ -110,7 +110,7 @@
     },
     "withSecurityModel": {
       "type": "parameter",
-      "description": "Adds EAVFW.Extensions.SecurityModel: users, groups, roles, permissions and sign-in. Without it nobody can sign in, and you make the tables yourself",
+      "description": "Adds EAVFW.Extensions.SecurityModel: users, groups, roles, permissions and sign-in. Without it the app builds and starts, but has no sign-in, and you make the tables yourself",
       "datatype": "bool",
       "defaultValue": "true",
       "isRequired": false

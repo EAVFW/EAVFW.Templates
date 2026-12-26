@@ -13,12 +13,14 @@ dotnet run --project apps/__EAVFW__.AppHost --launch-profile http
 
 `npm run gm` makes `src/__EAVFW__.Models/obj/manifest.g.json`, which is not in git. Run it after a clone and after a change in `manifest.json`. After a clone, run `dotnet tool restore` first.
 
-The AppHost installs the npm packages, builds the portal, and starts the database, a mail server for tests and the app. The first start takes several minutes. The terminal shows a link to the dashboard, where every part has its state and its log.
+The AppHost installs the npm packages, builds the portal, and starts the database, a mail server for tests and the app. The first start takes several minutes, and makes `package-lock.json`: commit it. The terminal shows a link to the dashboard, where every part has its state and its log.
 
 <!--#if (hasSecurityModel) -->
 Sign in at http://localhost:5100 with `__userEmail__`. There is no password: you get a link in a mail. Read the mail at `mail-server` in the dashboard.
 <!--#else -->
-The app is at http://localhost:5100. It has no users and nobody can sign in, because it is made without `EAVFW.Extensions.SecurityModel`. The AppHost does not make the tables either: see [On a server](#on-a-server).
+This app is made without `EAVFW.Extensions.SecurityModel`, so it has no users and no sign-in. It builds and starts, but refuses every page and every call to the API until you add a way to sign in. The AppHost does not make the tables either: see [On a server](#on-a-server).
+
+The model has one entity, `Customer`, because the portal needs at least one with a `sitemap`. Change it to your own.
 <!--#endif -->
 
 Ports are in `Properties/launchSettings.json` of the two projects in `apps`.
