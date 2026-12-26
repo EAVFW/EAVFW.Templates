@@ -23,6 +23,10 @@ import manifest from "../manifest";
 import { useContext } from "react";
 import { useAppInsight } from "../components/AppInsights";
 
+// The language of the names in the portal, a key in "locale" in the manifest: 1033 is English, 1030 is Danish.
+const locale = "1033";
+const model = new ModelDrivenApp(manifest, locale);
+
 type AppProps = {
     pageProps: any;
     layoutProps: PageLayoutProps;
@@ -104,7 +108,7 @@ export const MyApp: React.FC<AppProps> = (props) => {
     ai.log("App Render: AppProps={@AppProps}", props);
 
     return (
-        <EAVApp manifest={manifest}>
+        <EAVApp model={model}>
             <RouterBasedAppContextProvider>
                 <UserProvider authorize={props.pageProps.authorize} >
 
