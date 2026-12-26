@@ -40,6 +40,9 @@ namespace __EAVFW__.__MainApp__
         {
 
             services.AddSendGridEmailClient();
+
+            // Answer 409 with a reason when the database refuses to save or delete a record, so the portal can show it.
+            services.Configure<EAVFrameworkOptions>(options => options.Endpoints.AnswerSaveFailures = true);
         }
 
         private IEAVFrameworkBuilder ConfigureEAVFW(IEAVFrameworkBuilder builder)
