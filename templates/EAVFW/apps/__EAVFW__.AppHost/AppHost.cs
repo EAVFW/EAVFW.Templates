@@ -5,6 +5,11 @@ using __EAVFW__.Models;
 using Projects;
 
 var builder = DistributedApplication.CreateBuilder(args);
+#if (hasSecurityModel)
+
+// The people you can sign in as on this machine. Add one in testusers.json, and start again.
+var users = builder.ReadTestUsers();
+#endif
 
 var portal = builder
     .AddEAVFWApp<__EAVFW_____MainApp__>("__databaseName__-portal", "build-app",
@@ -17,7 +22,7 @@ var portal = builder
     .WithEnvironment("DOTNET_ENVIRONMENT", "local")
     .ForwardEnvironmentVariables<__EAVFW_____MainApp__>()
 #if (isSqlServer)
-    .WithSqlServerDB(configureSqlServer: sql => sql.WithDbGate(dbgate => dbgate.WithParentRelationship(sql)))
+    .WithSqlServerDB(configureSqlServer: sql => sql.WithDbGate(dbgate => dbgate.WithParentRelationship(sql)), upgradeOnStart: true)
 #elseif (isPostgreSql)
     .WithPostgreSqlDB(schema: "__databaseSchema__")
 #else
@@ -29,7 +34,8 @@ var portal = builder
         "__databaseName__-model",
         "__userEmail__",
         Guid.Parse("__userGuid__"),
-        "__userName__");
+        "__userName__")
+    .WithTestUsers(users);
 #else
     .WithMailPit();
 
@@ -41,5 +47,42 @@ portal.WithReference(portal.Resource.Annotations.OfType<SqlServerDatabaseAnnotat
 portal.WithReference(portal.Resource.Annotations.OfType<EAVDatabaseAnnotation>().Single().Database, "ApplicationDB");
 #endif
 #endif
+#if (isMicrosoft)
+
+// Microsoft sign-in without an account: a Microsoft tenant on this machine, with the test users in it.
+// On a server the app gets the same settings for a real tenant, see README.md.
+if (builder.ExecutionContext.IsRunMode)
+{
+    const string clientId = "__clientGuid__";
+    const string clientSecret = "only-for-this-machine";
+
+    var tenant = builder
+        .AddMicrosoftTenant("example.test", "__tenantGuid__", options =>
+        {
+            options.HostPort = 15101;
+            options.AllowUnknownUsers = false;
+        })
+        .WithoutAgenticsBranding()
+        .WithCompanyBranding(branding =>
+        {
+#if (!skipPortal)
+            branding.Logo = "../__EAVFW__.__MainApp__/src/logo.svg";
+#endif
+            branding.SignInText = "Test users of __EAVFW__ __MainApp__. They are in testusers.json.";
+        })
+        .AddAppRegistration("__EAVFW__ __MainApp__", clientId, clientSecret);
+
+    foreach (var user in users)
+        tenant.AddUser(user.Email, user.Name, user.JobTitle, user.Roles);
+
+    portal
+        .WithEnvironment("EAVEasyAuth__MicrosoftEntraId__Authority", tenant.GetIssuer())
+        .WithEnvironment("EAVEasyAuth__MicrosoftEntraId__ClientId", clientId)
+        .WithEnvironment("EAVEasyAuth__MicrosoftEntraId__ClientSecret", clientSecret)
+        .WaitFor(tenant);
+}
+#endif
+
+builder.ArrangeDashboard(portal);
 
 builder.Build().Run();

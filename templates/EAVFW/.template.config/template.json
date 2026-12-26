@@ -74,6 +74,45 @@
       "type": "computed",
       "value": "(dataSource == \"sqlite\")"
     },
+    "signIn": {
+      "type": "parameter",
+      "description": "How people sign in",
+      "datatype": "choice",
+      "choices": [
+        { "choice": "microsoft", "description": "With Microsoft. On your own machine a tenant with test users is started, so no account is needed" },
+        { "choice": "mail", "description": "With a link in a mail" }
+      ],
+      "defaultValue": "microsoft",
+      "isRequired": false
+    },
+    "isMicrosoft": {
+      "type": "computed",
+      "value": "(signIn == \"microsoft\" && hasSecurityModel)"
+    },
+    "ui": {
+      "type": "parameter",
+      "description": "What the portal is drawn with",
+      "datatype": "choice",
+      "choices": [
+        { "choice": "shadcn", "description": "shadcn/ui, with a light and a dark theme" },
+        { "choice": "fluent", "description": "Fluent UI, for an app among the apps of Microsoft 365" }
+      ],
+      "defaultValue": "shadcn",
+      "replaces": "__ui__",
+      "isRequired": false
+    },
+    "tenantGuid": {
+      "type": "generated",
+      "generator": "guid",
+      "replaces": "__tenantGuid__",
+      "parameters": { "format": "D" }
+    },
+    "clientGuid": {
+      "type": "generated",
+      "generator": "guid",
+      "replaces": "__clientGuid__",
+      "parameters": { "format": "D" }
+    },
     "packageName": {
       "type": "generated",
       "generator": "casing",
@@ -172,7 +211,7 @@
     },
     "targetFramework": {
       "type": "parameter",
-      "description": "Which target framework to use",
+      "description": "Which target framework to use. The AppHost and its tests are always net10.0, because Aspire needs it",
       "datatype": "text",
       "defaultValue": "net10.0",
       "replaces": "__TARGET_FRAMEWORK__",
@@ -180,9 +219,9 @@
     },
     "yourUserName": {
       "type": "parameter",
-      "description": "The name of the first administrator",
+      "description": "The name of the first administrator, who is also the first test user",
       "datatype": "text",
-      "defaultValue": "Admin",
+      "defaultValue": "Dev Example",
       "replaces": "__userName__",
       "FileRename": "__userName__",
       "isRequired": false
@@ -191,7 +230,7 @@
       "type": "parameter",
       "description": "The mail address of the first administrator, who signs in with it",
       "datatype": "text",
-      "defaultValue": "admin@example.test",
+      "defaultValue": "dev@example.test",
       "replaces": "__userEmail__",
       "FileRename": "__userEmail__",
       "isRequired": false
@@ -200,7 +239,7 @@
       "type": "parameter",
       "description": "The user principal name of the first administrator. Only used in the README, in the command that adds the administrator to a database on a server",
       "datatype": "text",
-      "defaultValue": "admin",
+      "defaultValue": "dev",
       "replaces": "__userPrincipalName__",
       "FileRename": "__userPrincipalName__",
       "isRequired": false
@@ -245,20 +284,6 @@
       "description": "Path to the EAVFW monorepo root for npm linking (relative to AppHost project).",
       "defaultValue": "../../../..",
       "replaces": "__npmLinkPath__"
-    },
-    "reactTypesVersion": {
-      "type": "parameter",
-      "datatype": "text",
-      "description": "the npm version of react/types, this should be equal to the version of eavfw package",
-      "defaultValue": "18.2.0",
-      "replaces": "__REACT_TYPES_VERSION__"
-    },
-    "reactDomTypesVersion": {
-      "type": "parameter",
-      "datatype": "text",
-      "description": "the npm version of react-dom/types, this should be equal to the version of eavfw package",
-      "defaultValue": "18.2.0",
-      "replaces": "__REACT_DOM_TYPES_VERSION__"
     },
     "HttpsPort": {
       "type": "parameter",
@@ -309,6 +334,14 @@
         {
           "condition": "(!hasMailPassword)",
           "exclude": [ "scripts/set-mail-password.js", "scripts/cleanup-secrets.js" ]
+        },
+        {
+          "condition": "(!hasSecurityModel)",
+          "exclude": [ "**/testusers.json", ".claude/skills/add-test-users/**" ]
+        },
+        {
+          "condition": "(!isMicrosoft)",
+          "exclude": [ "**/Infrastructure/MicrosoftSignInSettings.cs" ]
         }
       ]
     }

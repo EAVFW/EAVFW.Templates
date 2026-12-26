@@ -1,8 +1,5 @@
 {
   "version": "1.0.0",
-  "config": {
-    "SVG_LOGO_PATH": "/logo.svg"
-  },
   "apps": {
     "DefaultApp": { "title": "__EAVFW__" }
   },

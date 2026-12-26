@@ -8,12 +8,26 @@ An EAVFW app. The data model is in `src/__EAVFW__.Models/manifest.json`, and the
 | --- | --- |
 | make the complete manifest | `npm run gm` |
 | build | `dotnet build` |
-| start | `dotnet run --project apps/__EAVFW__.AppHost --launch-profile http` |
-| test, with a browser | `dotnet test tests/__EAVFW__.AppHost.Tests` |
+| start, in the background | `aspire start` |
+| wait until the app runs | `aspire wait __databaseName__-portal --status up --timeout 600` |
+| see what runs, and where | `aspire describe` |
+| read a log | `aspire logs __databaseName__-portal --tail 50` |
+| stop | `aspire stop` |
+| test, with a browser | `aspire stop`, then `dotnet test tests/__EAVFW__.AppHost.Tests` |
 
 Run `npm run gm` before the first build and after each change in the manifest. After a clone, run `dotnet tool restore` before it. Without the complete manifest the first build stops with "Please build again".
 
-The start command keeps running. The app is at http://localhost:5100 and the dashboard at http://localhost:15100. Docker must be running, for the mail server.
+The app is at http://localhost:5100 and the dashboard at http://localhost:15100. Docker must be running. The first start takes several minutes. `aspire start` is the only way to start: do not start the app or `next dev` by themselves.
+
+## Skills
+
+Read the file before you do the task:
+
+<!--#if (hasSecurityModel) -->
+- `.claude/skills/add-test-users/SKILL.md`: people you can sign in as on this machine.
+<!--#endif -->
+- `.claude/skills/add-entity/SKILL.md`: a new kind of record, field or relation.
+- `.claude/skills/look-at-the-app/SKILL.md`: does it run, and what does it log.
 <!--#if (!hasSecurityModel) -->
 
 This app is made without `EAVFW.Extensions.SecurityModel`: it has no users, no sign-in and no tables until you add them. README.md says more.
@@ -26,7 +40,8 @@ This app is made without `EAVFW.Extensions.SecurityModel`: it has no users, no s
 | `src/__EAVFW__.Models/manifest.json` | Entities, attributes, forms, views, navigation. `manifest.schema.json` has the words |
 | `src/__EAVFW__.BusinessLogic` | C# plugins that run when a record is saved |
 | `apps/__EAVFW__.__MainApp__/Startup.cs` | Services, sign-in, your own endpoints |
-| `apps/__EAVFW__.__MainApp__/src/components` | Your own controls in the portal |
+| `apps/__EAVFW__.__MainApp__/src/extensions` | Your own controls, commands and pages in the portal. `README.md` there has examples |
+| `apps/__EAVFW__.__MainApp__/src/settings.ts` | Name, language and ways to sign in |
 | `apps/__EAVFW__.AppHost/AppHost.cs` | What starts together with the app |
 
 These are made for you. Do not edit them, and do not commit those that git ignores:
@@ -81,22 +96,30 @@ These are made for you. Do not edit them, and do not commit those that git ignor
 
 The framework compares versions of the manifest, so there are no migrations to write. A version runs once in a database. If a new column does not come, the version is the same as before.
 
-While nobody else has a database, delete it and start again. Otherwise keep the version first:
+So keep the version before you change it:
 
-1. `npm run gm`, and commit.
+1. `npm run gm`.
 2. `dotnet tool run eavfw-manifest manifest new-migration src/__EAVFW__.Models`.
-3. Change `manifest.json`, run `npm run gm` and start the app.
+3. Change `manifest.json`, run `npm run gm` and `aspire start`.
 
 README.md has the commands for a database on a server.
 <!--#if (hasSecurityModel) -->
 
 ## Sign in
 
-Go to http://localhost:5100, write `__userEmail__` and press **Login**. The link is in a mail, in the web page of `mail-server` in the dashboard.
+<!--#if (isMicrosoft) -->
+Go to http://localhost:5100, press **Sign in with Microsoft** and pick `__userEmail__`. It is a tenant on this machine, `microsoft-tenant` in the dashboard: no account, no password.
+
+`Startup.cs` sets up the sign-in, and `src/settings.ts` of the app has the buttons on the sign-in page. On a server the settings `EAVEasyAuth__MicrosoftEntraId__TenantId`, `ClientId` and `ClientSecret` are for a real tenant: see README.md.
+<!--#else -->
+Go to http://localhost:5100, write `__userEmail__` and press **Send me a link**. The link is in a mail, in the web page of `mail-server` in the dashboard.
+<!--#endif -->
+
+The people are in `apps/__EAVFW__.AppHost/testusers.json`.
 <!--#endif -->
 
 ## When it does not work
 
 - Classes of entities are missing: run `npm run gm` and build again.
 - The app waits in the dashboard: read the log of the first resource above it that is not finished.
-- A port is in use: change it in `Properties/launchSettings.json` in both projects in `apps`. README.md lists the five lines a second app needs.
+- A port is in use: change it in `Properties/launchSettings.json` in both projects in `apps`. README.md lists the lines a second app needs.

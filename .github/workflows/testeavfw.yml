@@ -6,7 +6,7 @@ on:
 
 jobs:
   eavfw_job:
-    name: ${{ matrix.dataSource }} on ${{ matrix.os }}
+    name: ${{ matrix.dataSource }} ${{ matrix.options }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -15,6 +15,7 @@ jobs:
           - { os: ubuntu-latest, dataSource: sqlserver }
           - { os: ubuntu-latest, dataSource: postgresql }
           - { os: ubuntu-latest, dataSource: sqlite }
+          - { os: ubuntu-latest, dataSource: sqlite, options: --signIn mail --ui fluent }
           - { os: windows-latest, dataSource: sqlite }
           - { os: macos-latest, dataSource: sqlite }
     defaults:
@@ -46,7 +47,7 @@ jobs:
         run: |
           mkdir ../my-crm
           cd ../my-crm
-          dotnet new eavfw --namespace Crm --appName Portal --databaseName crm --dataSource ${{ matrix.dataSource }} --yourUserName "Ada Example" --yourUserEmail admin@example.test --allow-scripts yes
+          dotnet new eavfw --namespace Crm --appName Portal --databaseName crm --dataSource ${{ matrix.dataSource }} ${{ matrix.options }} --allow-scripts yes
 
       - name: Install the npm packages
         run: npm install

@@ -26,6 +26,34 @@ const REFUSALS: Record<string, Refusal> = {
     title: 'You were not given access',
     help: 'Try again and accept, use another account, or ask an administrator of this app.',
   },
+  cancelled: {
+    title: 'You did not finish signing in',
+    help: 'Try again when you are ready.',
+  },
+  not_assigned: {
+    title: 'Your account does not have access to this app',
+    help: 'Ask the people who look after accounts where you work to give you access.',
+  },
+  tenant_not_allowed: {
+    title: 'Your organization does not have access to this app',
+    help: 'Use another account, or ask an administrator of this app.',
+  },
+  sign_in_expired: {
+    title: 'The sign-in took too long',
+    help: 'Try again, and use the same browser all the way.',
+  },
+  sign_in_not_found: {
+    title: 'This link does not work any more',
+    help: 'Ask for a new one below.',
+  },
+  not_configured: {
+    title: 'Sign-in is not set up yet',
+    help: 'An administrator of this app must finish the settings on the server.',
+  },
+  microsoft_unavailable: {
+    title: 'Microsoft did not answer',
+    help: 'Try again in a few minutes.',
+  },
 };
 
 /**

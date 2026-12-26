@@ -262,4 +262,5 @@ scripts/set-mail-password.js
 
 Directory.Build.Local.props
 
-videos/
+# Made by the test in tests
+screenshots/

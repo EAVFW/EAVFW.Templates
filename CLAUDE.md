@@ -42,9 +42,11 @@ Scaffolds the complete solution structure: C# projects, manifest, models, busine
 | `--databaseName` | `__databaseName__` | `databaseName` | Yes | Database name for scripts and connection strings |
 | `--schemaName` | `__databaseSchema__` | `dbo` | No | Database schema name |
 | `--dataSource` | (conditional) | `sqlserver` | No | The database: `sqlserver`, `postgresql` or `sqlite` |
-| `--yourUserEmail` | `__userEmail__` | `admin@example.test` | No | Initial admin email for DB seeding |
-| `--yourUserName` | `__userName__` | `Admin` | No | Initial admin username |
-| `--yourUserPrincipalName` | `__userPrincipalName__` | `admin` | No | Admin UPN, used in the command in the README that sets up a database on a server |
+| `--signIn` | `__signIn__` in the portal | `microsoft` | No | `microsoft`, or `mail` for a link in a mail |
+| `--ui` | `__ui__` | `shadcn` | No | The components of the portal: `shadcn` or `fluent` |
+| `--yourUserEmail` | `__userEmail__` | `dev@example.test` | No | Email of the first administrator, who is also the first test user |
+| `--yourUserName` | `__userName__` | `Dev Example` | No | Name of the first administrator |
+| `--yourUserPrincipalName` | `__userPrincipalName__` | `dev` | No | Admin UPN, used in the command in the README that sets up a database on a server |
 | `--sendgrid_api_token` | `__sendgrid_api_token__` | (none) | No | SendGrid API key for email. Goes to the user secrets, never to a commit |
 | `--dotnetSDK` | `__DOTNET__SDK__VERSION__` | `10.0.100` | No | .NET SDK version |
 | `--targetFramework` | `__TARGET_FRAMEWORK__` | `net10.0` | No | Target framework |
@@ -63,6 +65,7 @@ Scaffolds the complete solution structure: C# projects, manifest, models, busine
 - `usersecretsid` — Random GUID for `UserSecretsId`
 - `HttpsPortReplacer` — Random port 44300-44399 (or user-specified)
 - `userGuid` — Random GUID for initial admin user
+- `tenantGuid`, `clientGuid` — The tenant and the app registration in the Microsoft tenant on the machine of the developer
 
 #### Generated Solution Structure
 
@@ -77,13 +80,19 @@ Scaffolds the complete solution structure: C# projects, manifest, models, busine
 │   ├── {namespace}.{appName}/        — ASP.NET Core app (Startup.cs, Startup.g.cs)
 │   │   └── Properties/launchSettings.json
 │   └── {namespace}.AppHost/          — .NET Aspire AppHost (orchestrator)
-│       ├── AppHost.cs               — Aspire setup: database, MailPit, EAV model
+│       ├── AppHost.cs               — Aspire setup: database, MailPit, EAV model, Microsoft tenant
+│       ├── Dashboard.cs             — Names, order and links in the dashboard
+│       ├── testusers.json           — The people to sign in as
 │       └── {namespace}.AppHost.csproj
 ├── tests/
 │   └── {namespace}.AppHost.Tests/    — E2E Playwright integration tests
 ├── scripts/
 │   ├── setup.js                      — Portal, manifest and commits, run by the template
 │   └── {namespace}.HelperScripts/    — Project for scripts of your own
+├── .claude/skills/                   — add-test-users, add-entity, look-at-the-app
+├── AGENTS.md, CLAUDE.md              — For coding agents. CLAUDE.md only points at AGENTS.md
+├── aspire.config.json                — Lets `aspire start` find the AppHost from the root
+├── .mcp.json                         — The MCP server of the Aspire CLI
 ├── package.json                      — npm workspace root + build scripts
 ├── global.json                       — .NET SDK version pin
 └── .config/dotnet-tools.json         — eavfw-manifest CLI tool
@@ -96,10 +105,16 @@ The template includes a .NET Aspire AppHost that orchestrates the full developme
 - **The database** chosen with `--dataSource`, with persistent data. The app and the AppHost only take the driver of that database
 - **SQL Server** with persistent data volume, DbGate web UI, and BACPAC restore support
 - **MailPit** for local SMTP email testing
+- **A Microsoft tenant** with `--signIn microsoft`: `AddMicrosoftTenant` runs an emulator of Microsoft Entra on port 15101, and gives the portal its settings. Only when the AppHost runs, never when it publishes
+- **Test users** from `testusers.json`, in the database and in the tenant
 - **EAV Model** setup with database publishing and initial admin user seeding
 - **OpenTelemetry** observability via ServiceDefaults
 
 The AppHost references `EAVFramework.Extensions.Aspire.Hosting` — via NuGet when `UseEAVFromNuget=true` (default) or via local ProjectReference when developing against a local EAVFramework clone.
+
+The AppHost and its test are always `net10.0`, because Aspire 17 needs it. `aspire start` is the only way the texts tell people to start.
+
+On a server the portal takes `EAVEasyAuth:MicrosoftEntraId` from its own configuration. `MicrosoftSignInSettings.cs` stops the app at the start when a setting is missing.
 
 **Aspire type naming:** Aspire generates `Projects.{name}` types from project references, replacing dots with underscores. In templates, `__EAVFW_____MainApp__` (5 underscores) produces `{namespace}_{appName}` after placeholder replacement (2 closing `__EAVFW__` + 1 literal `_` + 2 opening `__MainApp__`).
 
@@ -130,21 +145,28 @@ Adds the Next.js frontend layer to an existing scaffolded project.
 |-----------|----------|---------|----------|
 | `--namespace` | `__EAVFW__` | `EAVFW` | Yes |
 | `--appName` | `__MainApp__` | `MainApp` | Yes |
+| `--ui` | (conditional) | `shadcn` | No |
+| `--signIn` | `__signIn__` | `microsoft` | No |
 | `--skipGitCommit` | (conditional) | `false` | No |
 | `--skipCertGen` | (conditional) | `false` | No |
+
+`eavfw` runs it with the same `--ui` and `--signIn`, through the script `eavfw-nextjs` in the `package.json` of the app.
 
 #### Generated Files
 
 ```
 apps/{namespace}.{appName}/
 ├── src/
-│   ├── pages/          — Next.js pages (dynamic routes for EAVFW)
-│   ├── components/     — Custom components + feature registration
-│   └── themes/         — Fluent UI theme definitions
-├── next.config.js      — Webpack config with transpile modules
+│   ├── pages/          — The addresses: start page, sign-in, entities, dashboards
+│   ├── Portal.tsx      — The portal, from @eavfw/core and the manifest
+│   ├── look.tsx        — The components: @eavfw/ui-shadcn or @eavfw/ui-fluent
+│   ├── settings.ts     — Name, language and ways to sign in
+│   ├── signIn/         — The sign-in page
+│   ├── extensions/     — Examples of a control, a command and a page of the app
+│   └── logo.svg
+├── next.config.js      — A static export, served by the ASP.NET Core app
 ├── package.json        — Next.js app package
-├── tsconfig.json       — TypeScript config
-└── .env                — Environment variables (NEXT_TRANSPILE_MODULES, etc.)
+└── tsconfig.json       — TypeScript config
 ```
 
 ### 3. `eavfw-ado` (Azure DevOps Template)
@@ -173,6 +195,8 @@ The `dotnet new` engine replaces these placeholders in all files:
 - `__userName__` → `--yourUserName` value
 - `__userPrincipalName__` → `--yourUserPrincipalName` value
 - `__userGuid__` → auto-generated GUID
+- `__tenantGuid__`, `__clientGuid__` → auto-generated GUIDs
+- `__ui__`, `__signIn__` → `--ui`, `--signIn`
 - `__sendgrid_api_token__` → `--sendgrid_api_token` value
 - `__DOTNET__SDK__VERSION__` → `--dotnetSDK` value
 - `__TARGET_FRAMEWORK__` → `--targetFramework` value
@@ -186,6 +210,8 @@ using EAVFW.Extensions.SecurityModel;
 #endif
 ```
 
+JSON files use `//#if`, and Markdown files `<!--#if (…) -->`. `isMicrosoft` is computed: Microsoft sign-in needs the security model.
+
 ## NuGet Package
 
 Published as `EAVFW.Templates` on NuGet. The `eavfw.csproj` in the root is the package project.
@@ -195,8 +221,8 @@ Published as `EAVFW.Templates` on NuGet. The `eavfw.csproj` in the root is the p
 ```bash
 # Full scaffold
 dotnet new eavfw --namespace Acme --appName Portal --databaseName acme \
-  --schemaName dbo --yourUserEmail admin@example.test --allow-scripts yes
+  --dataSource sqlite --allow-scripts yes
 
 # Start it. This installs the npm packages and builds the portal too
-dotnet run --project apps/Acme.AppHost --launch-profile http
+aspire start
 ```

@@ -17,6 +17,10 @@ using System.Threading.Tasks;
 #if (hasDocuments)
 using EAVFW.Extensions.Documents;
 #endif
+#if (isMicrosoft)
+using EAVFW.Extensions.EasyAuth.MicrosoftEntraId;
+using EAVFW.Extensions.Infrastructure;
+#endif
 
 using __EAVFW__.__MainApp__.Infrastructure;
 using __EAVFW__.Common;
@@ -38,7 +42,11 @@ namespace __EAVFW__.__MainApp__
 
         public void CustomConfigureServices(IServiceCollection services)
         {
+#if (isMicrosoft)
+            if (!AppEnvironment.IsLocalOrDevelopment())
+                MicrosoftSignInSettings.Demand(Configuration);
 
+#endif
             services.AddSendGridEmailClient();
 
             // Answer 409 with a reason when the database refuses to save or delete a record, so the portal can show it.
@@ -52,8 +60,13 @@ namespace __EAVFW__.__MainApp__
 #if (hasSecurityModel)
                 options.FindIdentity = async (request) =>
                 {
+                    var email = request.Email?.Trim().ToLowerInvariant();
+                    if (string.IsNullOrEmpty(email))
+                        return null;
+
+                    // In lower case, because not every database ignores case by itself.
                     return await request.ServiceProvider.GetRequiredService<EAVDBContext<DynamicContext>>()
-                        .Set<SystemUser>().Where(e => e.Email == request.Email).Select(c =>  c.Id).FirstOrDefaultAsync();
+                        .Set<SystemUser>().Where(e => e.Email.ToLower() == email).Select(c => (Guid?)c.Id).FirstOrDefaultAsync();
                 };
                 options.FindEmailFromIdentity = async (request) =>
                 {
@@ -69,7 +82,12 @@ namespace __EAVFW__.__MainApp__
 #if (hasSecurityModel)
             .WithEAVSigninTicketStore<DynamicContext,Signin>()
 #endif
+#if (isMicrosoft)
+            // Add .AddPasswordless() to let people sign in with a link in a mail too, and 'mail' in src/settings.ts.
+            .AddMicrosoftSignIn();
+#else
             .AddPasswordless();
+#endif
 
             builder.WithMetrics();
 #if (hasDocuments)

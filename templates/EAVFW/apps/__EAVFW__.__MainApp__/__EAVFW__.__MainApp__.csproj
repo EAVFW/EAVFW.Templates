@@ -6,14 +6,15 @@
         <UserSecretsId>__UserSecretsId__</UserSecretsId>
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
         <GenerateRuntimeConfigurationFiles>True</GenerateRuntimeConfigurationFiles>        
-        <ExpressionEngineBlazorDestinationPath>$(MSBuildProjectDirectory)\public</ExpressionEngineBlazorDestinationPath>
         <RootNamespace>__EAVFW__.__MainApp__</RootNamespace>
         <TypeScriptCompileBlocked>true</TypeScriptCompileBlocked>
     </PropertyGroup>
 
+<!--#if (isMicrosoft) -->
     <ItemGroup>
-        
+        <PackageReference Include="EAVFW.Extensions.EasyAuth.MicrosoftEntraId" Version="2.1.0" />
     </ItemGroup>
+<!--#endif -->
  
 
     <ProjectExtensions>

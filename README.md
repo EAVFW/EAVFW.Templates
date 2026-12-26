@@ -10,18 +10,30 @@ Templates for `dotnet new` that make an app on [EAVFW](https://github.com/EAVFW/
 
 ## Make an app
 
-You need the .NET 10 SDK, Node.js 20, git and Docker, on Linux, macOS or Windows.
+You need the .NET 10 SDK, Node.js 20, git, Docker and the [Aspire CLI](https://aspire.dev/get-started/install-cli/), on Linux, macOS or Windows.
 
 ```bash
+dotnet tool install -g Aspire.Cli
 dotnet new install EAVFW.Templates
 
 mkdir my-crm && cd my-crm
 dotnet new eavfw --namespace Crm --appName Portal --databaseName crm --dataSource sqlite --allow-scripts yes
 
-dotnet run --project apps/Crm.AppHost --launch-profile http
+aspire start
 ```
 
-`--dataSource` is `sqlite`, `postgresql` or `sqlserver`, which is the default. `dotnet new eavfw -h` lists all options. The `README.md` in the new app says how to go on.
+`aspire start` gives you a link to the dashboard. **Open the app** there, press **Sign in with Microsoft** and pick a test user. It runs on your machine, so you need no Microsoft account. `aspire stop` stops everything.
+
+`--allow-scripts yes` lets the template install its extensions and commit to Git. Without it, `dotnet new` asks before each step.
+
+| Option | Values |
+| --- | --- |
+| `--dataSource` | `sqlserver` (default), `postgresql`, `sqlite` |
+| `--signIn` | `microsoft` (default), `mail` for a link in a mail |
+| `--ui` | `shadcn` (default), `fluent` |
+| `--yourUserName`, `--yourUserEmail` | The first administrator. `Dev Example` and `dev@example.test`, if you do not say |
+
+`dotnet new eavfw -h` lists all options. The `README.md` in the new app says how to go on.
 
 ## Work on the templates
 
