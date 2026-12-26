@@ -53,6 +53,7 @@ jobs:
       - name: The manifest has no mistakes, and the app is complete
         run: |
           dotnet eavfw lint
+          test "$(dotnet eavfw lint --json | jq '.findings | length')" = 0
           dotnet eavfw generate
           dotnet eavfw skill --check
           git status --short
