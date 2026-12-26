@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
@@ -11,81 +14,87 @@ namespace Microsoft.Extensions.Hosting;
 
 public static class Extensions
 {
-    public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
+    public static IHostBuilder AddServiceDefaults(this IHostBuilder builder)
     {
         builder.ConfigureOpenTelemetry();
 
         builder.AddDefaultHealthChecks();
 
-        builder.Services.AddServiceDiscovery();
-
-        builder.Services.ConfigureHttpClientDefaults(http =>
+        builder.ConfigureServices(services =>
         {
-            http.AddStandardResilienceHandler();
-            http.AddServiceDiscovery();
-        });
+            services.AddServiceDiscovery();
 
-        builder.Services.AddRequestTimeouts();
-
-        return builder;
-    }
-
-    public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
-    {
-        builder.Logging.AddOpenTelemetry(logging =>
-        {
-            logging.IncludeFormattedMessage = true;
-            logging.IncludeScopes = true;
-        });
-
-        builder.Services.AddOpenTelemetry()
-            .WithMetrics(metrics =>
+            services.ConfigureHttpClientDefaults(http =>
             {
-                metrics.AddAspNetCoreInstrumentation()
-                    .AddHttpClientInstrumentation()
-                    .AddRuntimeInstrumentation();
-            })
-            .WithTracing(tracing =>
-            {
-                tracing.AddSource(builder.Environment.ApplicationName)
-                    .AddAspNetCoreInstrumentation()
-                    .AddHttpClientInstrumentation();
+                // A call that changes something, like a POST, is not sent again by itself.
+                http.AddStandardResilienceHandler(options => options.Retry.DisableForUnsafeHttpMethods());
+                http.AddServiceDiscovery();
             });
-
-        builder.AddOpenTelemetryExporters();
+        });
 
         return builder;
     }
 
-    private static TBuilder AddOpenTelemetryExporters<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
+    /// <summary>
+    /// Logs, traces and metrics. They are sent only when OTEL_EXPORTER_OTLP_ENDPOINT is set, as the AppHost does.
+    /// </summary>
+    public static IHostBuilder ConfigureOpenTelemetry(this IHostBuilder builder)
     {
-        var useOtlpExporter = !string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]);
-
-        if (useOtlpExporter)
+        return builder.ConfigureServices((context, services) =>
         {
-            builder.Services.AddOpenTelemetry().UseOtlpExporter();
+            if (string.IsNullOrWhiteSpace(context.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+            {
+                return;
+            }
+
+            services.AddLogging(logging => logging.AddOpenTelemetry(options =>
+            {
+                options.IncludeFormattedMessage = true;
+                options.IncludeScopes = true;
+            }));
+
+            services.AddOpenTelemetry()
+                .WithMetrics(metrics =>
+                {
+                    metrics.AddAspNetCoreInstrumentation()
+                        .AddHttpClientInstrumentation()
+                        .AddRuntimeInstrumentation();
+                })
+                .WithTracing(tracing =>
+                {
+                    tracing.AddSource(context.HostingEnvironment.ApplicationName)
+                        .AddAspNetCoreInstrumentation()
+                        .AddHttpClientInstrumentation();
+                })
+                .UseOtlpExporter();
+        });
+    }
+
+    public static IHostBuilder AddDefaultHealthChecks(this IHostBuilder builder)
+    {
+        return builder.ConfigureServices(services => services.AddHealthChecks()
+            .AddCheck("self", () => HealthCheckResult.Healthy(), ["live"]));
+    }
+
+    /// <summary>
+    /// Health checks for the tools on your own machine. A server uses /.well-known/live and /.well-known/ready.
+    /// </summary>
+    public static IEndpointRouteBuilder MapDefaultEndpoints(this IEndpointRouteBuilder endpoints)
+    {
+        var environment = endpoints.ServiceProvider.GetRequiredService<IHostEnvironment>();
+
+        if (!environment.IsDevelopment() && !environment.IsEnvironment("local"))
+        {
+            return endpoints;
         }
 
-        return builder;
-    }
+        endpoints.MapHealthChecks("/health").WithMetadata(new AllowAnonymousAttribute());
 
-    public static TBuilder AddDefaultHealthChecks<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
-    {
-        builder.Services.AddHealthChecks()
-            .AddCheck("self", () => HealthCheckResult.Healthy(), ["live"]);
-
-        return builder;
-    }
-
-    public static WebApplication MapDefaultEndpoints(this WebApplication app)
-    {
-        app.MapHealthChecks("/health");
-
-        app.MapHealthChecks("/alive", new HealthCheckOptions
+        endpoints.MapHealthChecks("/alive", new HealthCheckOptions
         {
             Predicate = r => r.Tags.Contains("live")
-        });
+        }).WithMetadata(new AllowAnonymousAttribute());
 
-        return app;
+        return endpoints;
     }
 }
