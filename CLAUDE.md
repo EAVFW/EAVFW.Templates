@@ -53,9 +53,9 @@ Scaffolds the complete solution structure: C# projects, manifest, models, busine
 | `--withSecurityModel` | (conditional) | `true` | No | Install EAVFW.Extensions.SecurityModel |
 | `--withDocuments` | (conditional) | `true` | No | Install EAVFW.Extensions.Documents. Needs the security model |
 | `--withConfiguration` | (conditional) | `true` | No | Install EAVFW.Extensions.Configuration. Needs the security model |
-| `--withManifestGeneration` | (conditional) | `true` | No | Run `npm run gm`, so the first build works |
+| `--withManifestGeneration` | (conditional) | `true` | No | Run `dotnet eavfw generate`, so the first build works |
 | `--skipExtensions` | (conditional) | `false` | No | Install none of the extensions |
-| `--skipRestoreNoCache` | (conditional) | `false` | No | Skip `dotnet tool restore`. Use it with `--skipExtensions` |
+| `--skipRestoreNoCache` | (conditional) | `false` | No | Skip `dotnet tool restore`, and the skill for coding agents. Use it with `--skipExtensions` |
 | `--skipRestore` | (conditional) | `false` | No | Skip NuGet restore |
 | `--skipPortal` | (conditional) | `false` | No | Skip UI portal setup |
 | `--skipGitCommit` | (conditional) | `false` | No | Skip git init + commit |
@@ -89,13 +89,13 @@ Scaffolds the complete solution structure: C# projects, manifest, models, busine
 ├── scripts/
 │   ├── setup.js                      — Portal, manifest and commits, run by the template
 │   └── {namespace}.HelperScripts/    — Project for scripts of your own
-├── .claude/skills/                   — add-test-users, add-entity, look-at-the-app
+├── .claude/skills/, .agents/skills/  — The skill eavfw. `dotnet eavfw skill` writes it, so it is not in this repository
 ├── AGENTS.md, CLAUDE.md              — For coding agents. CLAUDE.md only points at AGENTS.md
 ├── aspire.config.json                — Lets `aspire start` find the AppHost from the root
 ├── .mcp.json                         — The MCP server of the Aspire CLI
 ├── package.json                      — npm workspace root + build scripts
 ├── global.json                       — .NET SDK version pin
-└── .config/dotnet-tools.json         — eavfw-manifest CLI tool
+└── .config/dotnet-tools.json         — The tools eavfw and eavfw-manifest, always in the same version
 ```
 
 #### Aspire Integration
@@ -125,7 +125,7 @@ On a server the portal takes `EAVEasyAuth:MicrosoftEntraId` from its own configu
 3. `dotnet tool restore --no-cache`
 4. Install EAVFW extensions (SecurityModel, Documents, Configuration)
 5. `dotnet restore` on solution, after the extensions so that the lock files are right
-6. `scripts/setup.js finish`: the `eavfw-nextjs` template, `npm run gm`, and the second commit
+6. `scripts/setup.js finish`: the `eavfw-nextjs` template, `dotnet tool restore`, `dotnet eavfw generate`, `dotnet eavfw skill`, and the second commit
 
 Post-actions run on Linux, macOS and Windows. They start a program without a shell, so use `git`, `node` and `dotnet` there, and call `npm` from a Node script. Placeholders are replaced in files and not in the arguments of a post-action: put a command that needs one in a script.
 
@@ -211,6 +211,16 @@ using EAVFW.Extensions.SecurityModel;
 ```
 
 JSON files use `//#if`, and Markdown files `<!--#if (…) -->`. `isMicrosoft` is computed: Microsoft sign-in needs the security model.
+
+## Linters
+
+A new app must have no findings, with every option:
+
+- `dotnet eavfw lint` for the manifest. `src/__EAVFW__.Models/manifest.schema.json` gives help in an editor. Make it again with `dotnet eavfw-manifest lint --write-schema <file>` when the tools get a new version
+- `npm run lint` for the manifest and the portal, with `@eavfw/eslint-plugin`
+- The rules `EAVFW001` and up for C#. They come with `EAVFramework.SourceGenerator`, and reach the other projects through the Models project
+
+`.github/workflows/testeavfw.yml` checks this for each pull request.
 
 ## NuGet Package
 
