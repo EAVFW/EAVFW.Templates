@@ -135,7 +135,10 @@ namespace __EAVFW__.__MainApp__
 
                 }
 
-                await ctx.SaveChangesAsync(__EAVFW__.Common.Constants.SystemAdministratorGroup);
+                var result = await ctx.SaveChangesAsync(__EAVFW__.Common.Constants.SystemAdministratorGroup);
+
+                if (result.Errors.Any())
+                    throw new InvalidOperationException("The sign-in was not saved: " + string.Join(", ", result.Errors.Select(e => e.Error ?? e.Code)));
 
             }
 #endif
