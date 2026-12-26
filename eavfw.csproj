@@ -5,8 +5,8 @@
     <PackageVersion>0.1.1</PackageVersion>
     <PackageId>EAVFW.Templates</PackageId>
     <Title>EAV Framework templates</Title>
-    <Authors>Thyge Steffensen</Authors>
-    <Description>Cool description.</Description>
+    <Authors>EAVFW</Authors>
+    <Description>Templates for dotnet new: an app on EAVFW with its data model, API, portal and Aspire AppHost.</Description>
     <PackageTags>dotnet-new;templates;eavfw</PackageTags>
     <TargetFramework>netcoreapp3.1</TargetFramework>
 
