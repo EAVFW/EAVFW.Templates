@@ -46,14 +46,14 @@ These are made for you. Do not edit them, and do not commit those that git ignor
     "pluralName": "Customers",
     "sitemap": { "app": "DefaultApp", "area": "Sales", "group": "Customers" },
     "attributes": {
-      "Name": { "isPrimaryField": true, "type": { "type": "text", "maxLength": 100 } }
+      "Name": { "isPrimaryField": true, "type": { "type": "Text", "maxLength": 100 } }
     }
   },
   "Order": {
     "pluralName": "Orders",
     "sitemap": { "app": "DefaultApp", "area": "Sales", "group": "Customers" },
     "attributes": {
-      "Number": { "isPrimaryField": true, "type": { "type": "text", "maxLength": 20 } },
+      "Number": { "isPrimaryField": true, "type": { "type": "Text", "maxLength": 20 } },
       "Customer": {
         "type": {
           "type": "lookup",
