@@ -23,7 +23,15 @@ This app is made without `EAVFW.Extensions.SecurityModel`, so it has no users an
 The model has one entity, `Customer`, because the portal needs at least one with a `sitemap`. Change it to your own.
 <!--#endif -->
 
-Ports are in `Properties/launchSettings.json` of the two projects in `apps`.
+The ports are in `Properties/launchSettings.json` of the two projects in `apps`. To run a second app at the same time, give it ports of its own in the profile `http`:
+
+| Project | Line | Port |
+| --- | --- | --- |
+| `apps/__EAVFW__.__MainApp__` | `applicationUrl` | 5100, the app |
+| `apps/__EAVFW__.AppHost` | `applicationUrl` | 15100, the dashboard |
+| `apps/__EAVFW__.AppHost` | `DOTNET_DASHBOARD_OTLP_ENDPOINT_URL` | 19147 |
+| `apps/__EAVFW__.AppHost` | `DOTNET_DASHBOARD_OTLP_HTTP_ENDPOINT_URL` | 19148 |
+| `apps/__EAVFW__.AppHost` | `ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL` | 20037 |
 
 ## What is where
 
@@ -50,7 +58,7 @@ git commit -am "Version 1.0.0 of the model"
 dotnet tool run eavfw-manifest manifest new-migration src/__EAVFW__.Models
 ```
 
-Make the folder `src/__EAVFW__.Models/manifests` first, if it is missing. The command keeps the version there and raises the number in `manifest.json`. Then change `manifest.json`, run `npm run gm` and start the app. Commit the files in `manifests`, and keep nothing else in that folder.
+The command keeps the version in `src/__EAVFW__.Models/manifests` and raises the number in `manifest.json`. Then change `manifest.json`, run `npm run gm` and start the app. Commit the files in `manifests`, and keep nothing else in that folder.
 
 <!--#if (!hasSecurityModel) -->
 The AppHost does not change the tables of this app. Run the commands below.

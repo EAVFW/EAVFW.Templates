@@ -84,7 +84,7 @@ The framework compares versions of the manifest, so there are no migrations to w
 While nobody else has a database, delete it and start again. Otherwise keep the version first:
 
 1. `npm run gm`, and commit.
-2. `dotnet tool run eavfw-manifest manifest new-migration src/__EAVFW__.Models`. Make the folder `manifests` there first, if it is missing.
+2. `dotnet tool run eavfw-manifest manifest new-migration src/__EAVFW__.Models`.
 3. Change `manifest.json`, run `npm run gm` and start the app.
 
 README.md has the commands for a database on a server.
@@ -99,4 +99,4 @@ Go to http://localhost:5100, write `__userEmail__` and press **Login**. The link
 
 - Classes of entities are missing: run `npm run gm` and build again.
 - The app waits in the dashboard: read the log of the first resource above it that is not finished.
-- A port is in use: change it in `Properties/launchSettings.json` in both projects in `apps`.
+- A port is in use: change it in `Properties/launchSettings.json` in both projects in `apps`. README.md lists the five lines a second app needs.
