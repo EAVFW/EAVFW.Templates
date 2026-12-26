@@ -102,5 +102,21 @@
     "cross-env": "7.0.3",
     "env-cmd": "10.1.0",
     "rimraf": "5.0.5" 
+  },
+  "overrides": {
+    "@eavfw/apps": {
+      "@fluentui/react-datepicker-compat": "^0.6.3",
+      "@fluentui/react-nav-preview": "^0.13.9"
+    },
+    "@eavfw/quickform-designer": {
+      "@fluentui/react-components": "^9.66.3"
+    },
+    "@eavfw/quickform-querybuilder": {
+      "@fluentui/react-components": "^9.66.3"
+    },
+    "@fluentui/react-northstar": {
+      "react": "18.2.0",
+      "react-dom": "18.2.0"
+    }
   }
 } 
