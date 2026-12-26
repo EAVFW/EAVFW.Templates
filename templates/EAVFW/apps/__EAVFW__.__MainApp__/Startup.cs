@@ -163,7 +163,8 @@ namespace __EAVFW__.__MainApp__
                 }
 
 
-                if (identity is SystemUser systemuser && !string.IsNullOrEmpty(systemuser.Email))
+                // Signing in with a mail has added the address already.
+                if (identity is SystemUser systemuser && !string.IsNullOrEmpty(systemuser.Email) && !claims.Any(c => c.Type == "email"))
                     claims.Add(new Claim("email", systemuser.Email));
 
 
