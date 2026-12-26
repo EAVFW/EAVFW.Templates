@@ -61,6 +61,9 @@ These are made for you. Do not edit them, and do not commit those that git ignor
     "pluralName": "Customers",
     "sitemap": { "app": "DefaultApp", "area": "Sales", "group": "Customers" },
     "attributes": {
+<!--#if (hasSecurityModel) -->
+      "[merge()]": "[variables('audit')]",
+<!--#endif -->
       "Name": { "isPrimaryField": true, "type": { "type": "string", "maxLength": 100 } }
     }
   },
@@ -68,6 +71,9 @@ These are made for you. Do not edit them, and do not commit those that git ignor
     "pluralName": "Orders",
     "sitemap": { "app": "DefaultApp", "area": "Sales", "group": "Customers" },
     "attributes": {
+<!--#if (hasSecurityModel) -->
+      "[merge()]": "[variables('audit')]",
+<!--#endif -->
       "Number": { "isPrimaryField": true, "type": { "type": "string", "maxLength": 20 } },
       "Customer": {
         "type": {
@@ -83,6 +89,9 @@ These are made for you. Do not edit them, and do not commit those that git ignor
 
 - The name of an attribute is its key. The key gives the column and the name in the API. A new key is a new, empty column.
 - Give each entity one attribute with `isPrimaryField`. It is the name of the record in lists and lookups.
+<!--#if (hasSecurityModel) -->
+- `"[merge()]": "[variables('audit')]"` adds the owner, and who made and changed the record and when. Each entity needs it.
+<!--#endif -->
 - An entity without `sitemap` is not in the navigation. `app` is a key in `apps`.
 - `lookup` points at one record. `referenceType` is the key of the entity. The column is the key with `Id` at the end.
 - To list the orders on the form of the customer, put `forms` in the `type` of the lookup, with the key of the form, `tab`, `column` and `section`.

@@ -18,8 +18,6 @@ var portal = builder
 #if (useNpmLink)
     .WithNpmLink("__npmLinkPath__")
 #endif
-    .WithEnvironment("ASPNETCORE_ENVIRONMENT", "local")
-    .WithEnvironment("DOTNET_ENVIRONMENT", "local")
     .ForwardEnvironmentVariables<__EAVFW_____MainApp__>()
 #if (isSqlServer)
     .WithSqlServerDB(configureSqlServer: sql => sql.WithDbGate(dbgate => dbgate.WithParentRelationship(sql)), upgradeOnStart: true)
@@ -82,6 +80,12 @@ if (builder.ExecutionContext.IsRunMode)
         .WaitFor(tenant);
 }
 #endif
+
+// Only on this machine. What the AppHost publishes runs in Production, and demands its settings.
+if (builder.ExecutionContext.IsRunMode)
+    portal
+        .WithEnvironment("ASPNETCORE_ENVIRONMENT", "local")
+        .WithEnvironment("DOTNET_ENVIRONMENT", "local");
 
 builder.ArrangeDashboard(portal);
 
