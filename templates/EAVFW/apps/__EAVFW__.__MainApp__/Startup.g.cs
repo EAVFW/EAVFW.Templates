@@ -35,9 +35,11 @@ using Microsoft.Extensions.Options;
 using Microsoft.OData.UriParser;
 using System.Globalization;
 using System.Threading;
+#if (hasConfiguration)
 using EAVFW.Extensions.Configuration;
+#endif
 using System.IdentityModel.Tokens.Jwt;
-#if (withSecurityModel)
+#if (hasSecurityModel)
 using EAVFW.Extensions.SecurityModel;
 #endif
 
@@ -107,7 +109,7 @@ namespace __EAVFW__.__MainApp__
                 o.DTOAssembly = typeof(__EAVFW__.Models.Constants).Assembly;
                
                 o.DTOBaseClasses = new Type[] {
-                #if(withSecurityModel)
+                #if(hasSecurityModel)
                      typeof(BaseOwnerEntity<Identity>), 
                      typeof(BaseIdEntity<Identity>) 
                 #endif
@@ -148,7 +150,7 @@ namespace __EAVFW__.__MainApp__
                 .WithPluginsDiscovery<PluginConfiguration>()
                 .WithDatabaseHealthCheck<DynamicContext>());
 
-#if (withSecurityModel)
+#if (hasSecurityModel)
             eav.WithAuditFieldsPlugins<DynamicContext, Identity>()
                 .WithPermissionBasedAuthorization<DynamicContext, Identity, Permission, SecurityRole, SecurityRolePermission, SecurityRoleAssignment, SecurityGroup, SecurityGroupMember, RecordShare>();
 #endif
@@ -162,7 +164,7 @@ namespace __EAVFW__.__MainApp__
             services.AddAuthorization();
 
             services.AddAuthentication();
-#if (withConfiguration)
+#if (hasConfiguration)
             services.AddServerWatchDog<DynamicContext, Server>(Common.Constants.SystemAdministratorGroup);
 #endif
         }
@@ -205,7 +207,7 @@ namespace __EAVFW__.__MainApp__
                 config.MapHealthChecks("/.well-known/live", new HealthCheckOptions { Predicate = _ => false })
                     .WithMetadata(new AllowAnonymousAttribute());
                 config.MapHealthChecks("/.well-known/ready").WithMetadata(new AllowAnonymousAttribute());
-#if (withSecurityModel)                
+#if (hasSecurityModel)                
                 config.MapEAVFrameworkRoutes<DynamicContext>();
 #else
                 config.MapEAVFrameworkRoutes<DynamicContext>(false);

@@ -14,16 +14,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+#if (hasDocuments)
 using EAVFW.Extensions.Documents;
+#endif
 
 using __EAVFW__.__MainApp__.Infrastructure;
 using __EAVFW__.Common;
 using __EAVFW__.Models;
 
-//using EAVFW.Extensions.WorkflowEngine;
-//using Hangfire;
-//using Hangfire.Dashboard;
-//using __EAVFW__.OpenIdConnect;
 namespace __EAVFW__.__MainApp__
 {
     /// <summary>
@@ -42,15 +40,13 @@ namespace __EAVFW__.__MainApp__
         {
 
             services.AddSendGridEmailClient();
-            // services.AddOpenIdConnect<DynamicContext>(); /* OpendIDConnecti extension */
-
-            // services.AddDynamicManifest<DataModelProject,Document>(); /* Dynamic Manifest Extension*/
         }
 
         private IEAVFrameworkBuilder ConfigureEAVFW(IEAVFrameworkBuilder builder)
         {
             builder.AddAuthentication(options =>
             {
+#if (hasSecurityModel)
                 options.FindIdentity = async (request) =>
                 {
                     return await request.ServiceProvider.GetRequiredService<EAVDBContext<DynamicContext>>()
@@ -61,22 +57,21 @@ namespace __EAVFW__.__MainApp__
                     return await request.ServiceProvider.GetRequiredService<EAVDBContext<DynamicContext>>()
                           .Set<SystemUser>().Where(e => e.Id == request.IdentityId).Select(c => c.Email).FirstOrDefaultAsync();
                 };
-               
-            })
-#if (withSecurityModel)
-            .WithEAVSigninTicketStore<DynamicContext,Signin>()
 #else
-         // .WithEAVSigninTicketStore<DynamicContext,Signin>() //Required EAVFW.Extensions.SecurityModel, dotnet eavfw-manifest install EAVFW.Extensions.SecurityModel
+                // Without EAVFW.Extensions.SecurityModel there are no users, so nobody can sign in.
+                options.FindIdentity = _ => Task.FromResult<Guid?>(null);
+                options.FindEmailFromIdentity = _ => Task.FromResult<string>(null);
+#endif
+            })
+#if (hasSecurityModel)
+            .WithEAVSigninTicketStore<DynamicContext,Signin>()
 #endif
             .AddPasswordless();
 
             builder.WithMetrics();
+#if (hasDocuments)
             builder.AddDocumentHashPlugins<DynamicContext, Document>();
-
-
-            //builder.AddWorkFlowEngine<DynamicContext, WorkflowRun>("1b714972-8d0a-4feb-b166-08d93c6ae328",
-            //    (sp, c) => c, !(Configuration.GetValue<bool>("EAVFW_JOBSERVER_ENABLED", false)));
-
+#endif
 
             return builder;
         }
@@ -84,7 +79,7 @@ namespace __EAVFW__.__MainApp__
         public async ValueTask OnAuthenticatedAsync(HttpContext http, ClaimsPrincipal claimsPrincipal, List<Claim> claims, string provider, string handleid)
         {
 
-#if (withSecurityModel)
+#if (hasSecurityModel)
             if (!string.IsNullOrEmpty(handleid))
             {
                 var ctx = http.RequestServices.GetRequiredService<EAVDBContext<DynamicContext>>();
@@ -126,7 +121,7 @@ namespace __EAVFW__.__MainApp__
         }
         public async ValueTask PopulateAuthenticationClaimsAsync(HttpContext http, ClaimsPrincipal claimsPrincipal, List<Claim> claims, string provider, string handleid)
         {
-#if (withSecurityModel)
+#if (hasSecurityModel)
             if (Guid.TryParse(claimsPrincipal.FindFirstValue("sub"), out var sub))
             {
                 var ctx = http.RequestServices.GetRequiredService<DynamicContext>();
@@ -227,19 +222,11 @@ namespace __EAVFW__.__MainApp__
 
 
         /// <summary>
-        /// Map Hangfire Dashboard
+        /// Map your own endpoints here
         /// </summary>
         /// <param name="endpoints"></param>
         private void MapEndpoints(IEndpointRouteBuilder endpoints)
         {
-            //endpoints.MapHangfireDashboard(HangfireDashboardPath, new DashboardOptions
-            //{
-            //    Authorization = new List<IDashboardAuthorizationFilter> { }
-            //}).RequireAuthorization(HangfirePolicyName);
-
-          
-          //  endpoints.MapWorkFlowEndpoints<DynamicContext>(true, true);
-
         }
     }
 }

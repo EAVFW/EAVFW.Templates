@@ -23,11 +23,23 @@ var portal = builder
 #else
     .WithSqliteDB(schema: "__databaseSchema__")
 #endif
+#if (hasSecurityModel)
     .WithMailPit()
     .WithEAVModel<__EAVFW___Models, DynamicContext, Identity, Signin>(
         "__databaseName__-model",
         "__userEmail__",
         Guid.Parse("__userGuid__"),
         "__userName__");
+#else
+    .WithMailPit();
+
+// Without EAVFW.Extensions.SecurityModel there is no administrator to add, so the AppHost does not make the tables.
+// Make them with the manifest tool, see README.md.
+#if (isSqlServer)
+portal.WithReference(portal.Resource.Annotations.OfType<SqlServerDatabaseAnnotation>().Single().Database, "ApplicationDB");
+#else
+portal.WithReference(portal.Resource.Annotations.OfType<EAVDatabaseAnnotation>().Single().Database, "ApplicationDB");
+#endif
+#endif
 
 builder.Build().Run();
