@@ -15,7 +15,8 @@
 <!--#if (isSqlServer) -->
         <PackageReference Include="Hangfire.SqlServer" Version="1.7.33" />
 <!--#endif -->
-        <PackageReference Include="MailKit" Version="3.5.0" />
+        <PackageReference Include="MailKit" Version="5.2.0" />
+        <PackageReference Include="OpenTelemetry.Api" Version="1.22.0" />
         <PackageReference Include="Serilog.Enrichers.CorrelationId" Version="3.0.1" />
 <!--#if (isSqlServer) -->
         <PackageReference Include="Serilog.Sinks.Mssqlserver" Version="6.2.0" />
