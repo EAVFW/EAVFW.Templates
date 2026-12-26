@@ -24,7 +24,21 @@ jobs:
         uses: actions/setup-dotnet@v2.1.0        
 
       - name: Check for package update
-        run: dotnet tool update --tool-manifest templates/EAVFW/.config/dotnet-tools.json ${{ github.event.inputs.package-name }}
+        shell: bash
+        env:
+          PACKAGE: ${{ github.event.inputs.package-name }}
+          MANIFEST: templates/EAVFW/.config/dotnet-tools.json
+        run: |
+          dotnet tool update --tool-manifest "$MANIFEST" "$PACKAGE"
+
+          # These two are released together, and an app must have the same version of both.
+          pair="eavfw eavfw.extensions.manifest.manifestenrichertool"
+          if [[ " $pair " == *" $PACKAGE "* ]]; then
+            version="$(jq --arg package "$PACKAGE" -r '.tools[$package].version' "$MANIFEST")"
+            for tool in $pair; do
+              dotnet tool update --tool-manifest "$MANIFEST" "$tool" --version "$version"
+            done
+          fi
 
       - name: Check for modified file
         id: meta

@@ -19,7 +19,8 @@ jobs:
       - name: Get local tools
         id: project
         run: |
-          _tools="$(jq -r '.tools | map_values(.version) | to_entries | map({ "package-name": .key, "package-version": .value })' ./templates/EAVFW/.config/dotnet-tools.json)"
+          # The updater raises eavfw and eavfw-manifest together, so it is started once for the two.
+          _tools="$(jq -r '.tools | del(."eavfw.extensions.manifest.manifestenrichertool") | map_values(.version) | to_entries | map({ "package-name": .key, "package-version": .value })' ./templates/EAVFW/.config/dotnet-tools.json)"
           _tools="${_tools//'%'/'%25'}"
           _tools="${_tools//$'\n'/'%0A'}"
           _tools="${_tools//$'\r'/'%0D'}"
