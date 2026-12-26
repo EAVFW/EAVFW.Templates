@@ -1,29 +1,64 @@
 #!/usr/bin/env node
-// Cross-platform setup script - used by dotnet new post-actions
-// Only applies the NextJS template and generates certs.
-// npm install, build, and db-create are handled by Aspire at runtime.
-var childProcess = require('child_process');
-var os = require('os');
-var fs = require('fs');
-var path = require('path');
+// Run by "dotnet new eavfw". You can run the last part again: node scripts/setup.js finish
+const { execSync, spawnSync } = require('child_process');
+const path = require('path');
 
-var isWindows = os.platform() === 'win32';
+process.chdir(path.join(__dirname, '..'));
 
-function run(cmd) {
-  console.log('> ' + cmd);
-  childProcess.execSync(cmd, { stdio: 'inherit', shell: true });
+function run(command) {
+    console.log('> ' + command);
+    execSync(command, { stdio: 'inherit' });
 }
 
-run('npm run eavfw-nextjs');
+function commit(message) {
+    run('git add .');
 
-// Run cert generation if available (created by eavfw-nextjs template)
-var gencertCmd = path.join('scripts', 'gencert.cmd');
-var gencertSh = path.join('scripts', 'gencert.sh');
+    if (spawnSync('git', ['diff', '--cached', '--quiet']).status === 0) {
+        return;
+    }
 
-if (isWindows && fs.existsSync(gencertCmd)) {
-  run('call "' + gencertCmd + '"');
-} else if (fs.existsSync(gencertSh)) {
-  run('bash "' + gencertSh + '"');
-} else if (fs.existsSync(gencertCmd)) {
-  console.warn('Warning: Only gencert.cmd found. Skipping cert generation on non-Windows.');
+    // Git needs a name and a mail address for a commit. A new machine may not have them yet.
+    if (spawnSync('git', ['var', 'GIT_AUTHOR_IDENT']).status !== 0) {
+        console.log('No commit made: git does not know who you are. Set user.name and user.email with "git config", and commit the files.');
+        return;
+    }
+
+    run(`git commit --quiet -m "${message}"`);
+}
+
+const steps = {
+    start() {
+        run('git init --quiet --initial-branch=main');
+        commit('thanks for using EAVFW');
+    },
+
+    finish() {
+//#if (!skipPortal)
+        run('npm run eavfw-nextjs');
+//#endif
+//#if (generatesManifest)
+        run('npm run gm');
+//#endif
+//#if (!skipGitCommit)
+//#if (!skipPortal)
+        commit('feat: Added Frontend Portal');
+//#else
+        commit('feat: Added extensions');
+//#endif
+//#endif
+    },
+};
+
+const step = steps[process.argv[2] || 'finish'];
+
+if (!step) {
+    console.error('Use: node scripts/setup.js [start|finish]');
+    process.exit(1);
+}
+
+try {
+    step();
+} catch (error) {
+    // The command has written what is wrong.
+    process.exit(error.status || 1);
 }

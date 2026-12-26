@@ -1,6 +1,6 @@
 {
   "$schema": "http://json.schemastore.org/template",
-  "author": "Thyge Steffensen",
+  "author": "EAVFW",
   "classifications": [
     "Common",
     "Library"
@@ -74,6 +74,35 @@
       "type": "computed",
       "value": "(dataSource == \"sqlite\")"
     },
+    "packageName": {
+      "type": "generated",
+      "generator": "casing",
+      "parameters": {
+        "source": "namespace",
+        "toLower": true
+      },
+      "replaces": "__packageName__"
+    },
+    "hasSecurityModel": {
+      "type": "computed",
+      "value": "(withSecurityModel && !skipExtensions)"
+    },
+    "hasDocuments": {
+      "type": "computed",
+      "value": "(withDocuments && withSecurityModel && !skipExtensions)"
+    },
+    "hasConfiguration": {
+      "type": "computed",
+      "value": "(withConfiguration && withSecurityModel && !skipExtensions)"
+    },
+    "hasMailPassword": {
+      "type": "computed",
+      "value": "(sendgrid_api_token != \"\")"
+    },
+    "generatesManifest": {
+      "type": "computed",
+      "value": "(withManifestGeneration && !skipRestoreNoCache)"
+    },
     "usersecretsid": {
       "type": "generated",
       "generator": "guid",
@@ -81,21 +110,21 @@
     },
     "withSecurityModel": {
       "type": "parameter",
-      "description": "Wether to install EAVFW.Extensions.SecurityModel to the project",
+      "description": "Adds EAVFW.Extensions.SecurityModel: users, groups, roles, permissions and sign-in. Without it nobody can sign in, and you make the tables yourself",
       "datatype": "bool",
       "defaultValue": "true",
       "isRequired": false
     },
     "withDocuments": {
       "type": "parameter",
-      "description": "Wether to install EAVFW.Extensions.Documents to the project",
+      "description": "Adds EAVFW.Extensions.Documents: files on records. Needs the security model",
       "datatype": "bool",
       "defaultValue": "true",
       "isRequired": false
     },
     "withConfiguration": {
       "type": "parameter",
-      "description": "Wether to install EAVFW.Extensions.Configuration to the project",
+      "description": "Adds EAVFW.Extensions.Configuration: the servers that run the app. Needs the security model",
       "datatype": "bool",
       "defaultValue": "true",
       "isRequired": false
@@ -103,12 +132,12 @@
     "skipRestore": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "If specified, skips the automatic restore of the project on create.",
+      "description": "Skips dotnet restore of the solution",
       "defaultValue": "false"
     },
     "skipExtensions": {
       "type": "parameter",
-      "description": "Wether to install all extensions to the project",
+      "description": "Adds none of the extensions",
       "datatype": "bool",
       "defaultValue": "false",
       "isRequired": false
@@ -116,28 +145,21 @@
     "skipRestoreNoCache": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "If specified, skips the automatic restore of the project on create.",
+      "description": "Skips dotnet tool restore --no-cache, which gets eavfw-manifest. The extensions and the manifest need it, so use it with skipExtensions",
       "defaultValue": "false"
     },
     "withManifestGeneration": {
       "type": "parameter",
-      "description": "Wether to install EAVFW.Extensions.Configuration to the project",
+      "description": "Makes obj/manifest.g.json with npm run gm, so the first build works. Needs the tools, see skipRestoreNoCache",
       "datatype": "bool",
       "defaultValue": "true",
       "isRequired": false
     },
     "skipPortal": {
       "type": "parameter",
-      "description": "Should UI be installed",
+      "description": "Skips the portal, the Next.js frontend. Add it later with npm run eavfw-nextjs",
       "datatype": "bool",
       "defaultValue": "false",
-      "isRequired": false
-    },
-    "withBuild": {
-      "type": "parameter",
-      "description": "Do initial build",
-      "datatype": "bool",
-      "defaultValue": "true",
       "isRequired": false
     },
     "dotnetSDK": {
@@ -158,27 +180,27 @@
     },
     "yourUserName": {
       "type": "parameter",
-      "description": "The username of the person whose name will be defaulted as initial admin user in DB system",
+      "description": "The name of the first administrator",
       "datatype": "text",
-      "defaultValue": "Poul Kjeldager",
+      "defaultValue": "Admin",
       "replaces": "__userName__",
       "FileRename": "__userName__",
       "isRequired": false
     },
     "yourUserEmail": {
       "type": "parameter",
-      "description": "The email of the person who will be defaulted as initial admin user in DB system, needed to be set to get access to web portal through an email",
+      "description": "The mail address of the first administrator, who signs in with it",
       "datatype": "text",
-      "defaultValue": "pks@delegate.dk",
+      "defaultValue": "admin@example.test",
       "replaces": "__userEmail__",
       "FileRename": "__userEmail__",
       "isRequired": false
     },
     "yourUserPrincipalName": {
       "type": "parameter",
-      "description": "The user principal name of the person who will be defaulted as initial admin user in DB system",
+      "description": "The user principal name of the first administrator. Only used in the README, in the command that adds the administrator to a database on a server",
       "datatype": "text",
-      "defaultValue": "PoulKjeldagerSørensen",
+      "defaultValue": "admin",
       "replaces": "__userPrincipalName__",
       "FileRename": "__userPrincipalName__",
       "isRequired": false
@@ -193,15 +215,16 @@
     },
     "sendgrid_api_token": {
       "type": "parameter",
-      "description": "A sendgrid api token for sending passwordless",
+      "description": "The SendGrid API key that sends the sign-in mails. Kept in the user secrets of the app on this machine, not in the files",
       "datatype": "text",
+      "defaultValue": "",
       "replaces": "__sendgrid_api_token__",
       "isRequired": false
     },
     "skipGitCommit": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "If specified, skips initializing git after template generation",
+      "description": "Skips git init and the commits",
       "defaultValue": "false"
     },
     "useLocalReferences": {
@@ -240,7 +263,7 @@
     "HttpsPort": {
       "type": "parameter",
       "datatype": "integer",
-      "description": "Port number to use for the HTTPS endpoint in launchSettings.json. This option is only applicable when the parameter no-https is not used (no-https will be ignored if either IndividualAuth or OrganizationalAuth is used)."
+      "description": "The HTTPS port in launchSettings.json. A free port from 44300 to 44399 if not given"
     },
     "HttpsPortGenerated": {
       "type": "generated",
@@ -281,6 +304,12 @@
         "**/node_modules/**",
         "**/.git/**",
         ".vs/**"
+      ],
+      "modifiers": [
+        {
+          "condition": "(!hasMailPassword)",
+          "exclude": [ "scripts/set-mail-password.js", "scripts/cleanup-secrets.js" ]
+        }
       ]
     }
   ],
@@ -289,72 +318,123 @@
   ],
   "postActions": [
     {
-      "condition": "(!skipGitCommit)",
+      "condition": "(hasMailPassword)",
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
       "args": {
-        "executable": "git",
-        "args": "init",
+        "executable": "node",
+        "args": "scripts/set-mail-password.js",
         "redirectStandardOutput": "false",
         "redirectStandardError": "false"
       },
       "manualInstructions": [
         {
-          "text": "git init"
+          "text": "dotnet user-secrets set --project ./apps/<Namespace>.<AppName> Smtp:Password <your-sendgrid-api-key>"
+        }
+      ],
+      "continueOnError": true,
+      "description": "Keep the SendGrid API key in the user secrets"
+    },
+    {
+      "condition": "(hasMailPassword)",
+      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
+      "args": {
+        "executable": "node",
+        "args": "scripts/cleanup-secrets.js",
+        "redirectStandardOutput": "false",
+        "redirectStandardError": "false"
+      },
+      "manualInstructions": [
+        {
+          "text": "Delete scripts/set-mail-password.js, which contains the SendGrid API key, before you commit"
         }
       ],
       "continueOnError": false,
-      "description ": "Initializing GIT repository"
+      "description": "Delete the script that contains the SendGrid API key"
     },
     {
       "condition": "(!skipGitCommit)",
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
       "args": {
-        "executable": "git",
-        "args": "checkout -b main",
+        "executable": "node",
+        "args": "scripts/setup.js start",
         "redirectStandardOutput": "false",
         "redirectStandardError": "false"
       },
       "manualInstructions": [
         {
-          "text": "git checkout -b main"
+          "text": "git init --initial-branch=main && git add . && git commit"
         }
       ],
       "continueOnError": false,
-      "description ": "Creating main branch"
+      "description": "Make the git repository and the first commit"
     },
     {
-      "condition": "(!skipGitCommit)",
+      "condition": "(!skipRestoreNoCache)",
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
       "args": {
-        "executable": "git",
-        "args": "add .",
+        "executable": "dotnet",
+        "args": "tool restore --no-cache",
         "redirectStandardOutput": "false",
         "redirectStandardError": "false"
       },
       "manualInstructions": [
         {
-          "text": "git add ."
+          "text": "dotnet tool restore --no-cache"
         }
       ],
       "continueOnError": false,
-      "description ": "Staging files"
+      "description": "Restoring tools"
     },
     {
-      "condition": "(!skipGitCommit)",
+      "condition": "(hasSecurityModel)",
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
       "args": {
-        "executable": "git",
-        "args": "commit -m \"thanks for using EAVFW\"",
+        "executable": "dotnet",
+        "args": "tool run eavfw-manifest install EAVFW.Extensions.SecurityModel",
         "redirectStandardOutput": "false",
         "redirectStandardError": "false"
       },
       "manualInstructions": [
         {
-          "text": "git commit -m \"thanks for using EAVFW\""
+          "text": "dotnet tool run eavfw-manifest install EAVFW.Extensions.SecurityModel"
         }
       ],
       "continueOnError": false,
-      "description ": "Initial commit"
+      "description": "Installing EAVFW.Extensions.SecurityModel"
+    },
+    {
+      "condition": "(hasDocuments)",
+      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
+      "args": {
+        "executable": "dotnet",
+        "args": "tool run eavfw-manifest install EAVFW.Extensions.Documents",
+        "redirectStandardOutput": "false",
+        "redirectStandardError": "false"
+      },
+      "manualInstructions": [
+        {
+          "text": "dotnet tool run eavfw-manifest install EAVFW.Extensions.Documents"
+        }
+      ],
+      "continueOnError": false,
+      "description": "Installing EAVFW.Extensions.Documents"
+    },
+    {
+      "condition": "(hasConfiguration)",
+      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
+      "args": {
+        "executable": "dotnet",
+        "args": "tool run eavfw-manifest install EAVFW.Extensions.Configuration",
+        "redirectStandardOutput": "false",
+        "redirectStandardError": "false"
+      },
+      "manualInstructions": [
+        {
+          "text": "dotnet tool run eavfw-manifest install EAVFW.Extensions.Configuration"
+        }
+      ],
+      "continueOnError": false,
+      "description": "Installing EAVFW.Extensions.Configuration"
     },
     {
       "condition": "(!skipRestore)",
@@ -371,166 +451,32 @@
       }
     },
     {
-      "condition": "(!skipRestoreNoCache)",
-      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
-      "args": {
-        "executable": "dotnet",
-        "args": "tool restore --no-cache",
-        "redirectStandardOutput": "false",
-        "redirectStandardError": "false"
-      },
-      "manualInstructions": [
-        {
-          "text": "Run 'dotnet tool restore --no-cache'"
-        }
-      ],
-      "continueOnError": false,
-      "description ": "Restoring tools"
-    },
-    {
-      "condition": "(withSecurityModel && !skipExtensions)",
-      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
-      "args": {
-        "executable": "dotnet",
-        "args": "tool run eavfw-manifest install EAVFW.Extensions.SecurityModel",
-        "redirectStandardOutput": "false",
-        "redirectStandardError": "false"
-      },
-      "manualInstructions": [
-        {
-          "text": "Should EAVFW.Extensions.SecurityModel be installed?"
-        }
-      ],
-      "continueOnError": false,
-      "description ": "Installing EAVFW.Extensions.SecurityModel"
-    },
-    {
-      "condition": "(withDocuments && !skipExtensions)",
-      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
-      "args": {
-        "executable": "dotnet",
-        "args": "tool run eavfw-manifest install EAVFW.Extensions.Documents",
-        "redirectStandardOutput": "false",
-        "redirectStandardError": "false"
-      },
-      "manualInstructions": [
-        {
-          "text": "Should EAVFW.Extensions.Documents be installed?"
-        }
-      ],
-      "continueOnError": false,
-      "description ": "Installing EAVFW.Extensions.Documents"
-    },
-    {
-      "condition": "(withConfiguration && !skipExtensions)",
-      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
-      "args": {
-        "executable": "dotnet",
-        "args": "tool run eavfw-manifest install EAVFW.Extensions.Configuration",
-        "redirectStandardOutput": "false",
-        "redirectStandardError": "false"
-      },
-      "manualInstructions": [
-        {
-          "text": "Should EAVFW.Extensions.Configuration be installed?"
-        }
-      ],
-      "continueOnError": false,
-      "description ": "Installing EAVFW.Extensions.Configuration"
-    },
-    {
-      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
-      "args": {
-        "executable": "dotnet",
-        "args": "user-secrets set --project ./apps/__EAVFW__.__MainApp__ SMTP:Password __sendgrid_api_token__",
-        "redirectStandardOutput": "true",
-        "redirectStandardError": "true"
-      },
-      "manualInstructions": [
-        {
-          "text": "dotnet user-secrets set --project ./apps/<Namespace>.<AppName> SMTP:Password <your-sendgrid-token>"
-        }
-      ],
-      "continueOnError": true,
-      "description ": "Set SMTP Password"
-    },
-    {
+      "condition": "(!skipPortal || generatesManifest || !skipGitCommit)",
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
       "args": {
         "executable": "node",
-        "args": "scripts/cleanup-secrets.js",
-        "redirectStandardOutput": "true",
-        "redirectStandardError": "true"
-      },
-      "manualInstructions": [
-        {
-          "text": "Remove scripts/mail-setpassword.cmd and scripts/mail-setpassword.sh (contain secrets)"
-        }
-      ],
-      "continueOnError": true,
-      "description ": "Clean up secret-containing scripts"
-    },
-    {
-      "condition": "(!skipPortal)",
-      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
-      "args": {
-        "executable": "node",
-        "args": "scripts/setup.js",
+        "args": "scripts/setup.js finish",
         "redirectStandardOutput": "false",
         "redirectStandardError": "false"
       },
       "manualInstructions": [
         {
-          "text": "node scripts/setup.js (or: bash scripts/setup.sh on Linux/Mac, scripts/setup.cmd on Windows)"
+          "text": "node scripts/setup.js finish"
         }
       ],
       "continueOnError": false,
-      "description ": "Run portal setup"
+      "description": "Add the portal, make the manifest and commit"
     },
     {
       "condition": "(skipPortal)",
-      "description": "Portal skipped - no frontend will be scaffolded",
+      "description": "Portal skipped - no frontend is made",
       "manualInstructions": [
         {
-          "text": "Portal was skipped. To add it later, run: npm run eavfw-nextjs"
+          "text": "The portal was skipped. To add it later, run: npm run eavfw-nextjs"
         }
       ],
       "actionId": "AC1156F7-BB77-4DB8-B28F-24EEBCCA1E5C",
       "continueOnError": true
-    },
-    {
-      "condition": "(!skipGitCommit)",
-      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
-      "args": {
-        "executable": "git",
-        "args": "add .",
-        "redirectStandardOutput": "false",
-        "redirectStandardError": "false"
-      },
-      "manualInstructions": [
-        {
-          "text": "git add ."
-        }
-      ],
-      "continueOnError": false,
-      "description ": "Staging portal files"
-    },
-    {
-      "condition": "(!skipGitCommit)",
-      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
-      "args": {
-        "executable": "git",
-        "args": "commit -m \"feat: Added Frontend Portal\"",
-        "redirectStandardOutput": "false",
-        "redirectStandardError": "false"
-      },
-      "manualInstructions": [
-        {
-          "text": "git add . && git commit -m \"feat: Added Frontend Portal\""
-        }
-      ],
-      "continueOnError": false,
-      "description ": "Commit portal setup"
     }
   ]
 }

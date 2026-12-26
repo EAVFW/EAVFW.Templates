@@ -1,5 +1,5 @@
 {
-  "name": "monorepo-typescript-next-the-sane-way",
+  "name": "__packageName__",
   "private": true,
   "workspaces": [
     "apps/__EAVFW__.__MainApp__"
@@ -11,22 +11,27 @@
     "build-app": "npm run build --prefix apps/__EAVFW__.__MainApp__",
     "build-api": "dotnet msbuild /property:Configuration=Release -v:Quiet -t:restore,build",
 
-    "run": "dotnet run --project apps/__EAVFW__.__MainApp__",
-    "aspire": "aspire run",
+    "aspire": "dotnet run --project apps/__EAVFW__.AppHost --launch-profile http",
 
     "blazor": "dotnet msbuild ./apps/__EAVFW__.__MainApp__/__EAVFW__.__MainApp__.csproj /target:CopyWebAssemblyToDist",
 
-    "eavfw-nextjs": "dotnet new eavfw-nextjs --namespace \"__EAVFW__\" --appName \"__MainApp__\" --allow-scripts yes",
+    "eavfw-nextjs": "dotnet new eavfw-nextjs --namespace \"__EAVFW__\" --appName \"__MainApp__\" --skipGitCommit --allow-scripts yes",
     "eavfw-ado": "dotnet new eavfw-ado --namespace \"__EAVFW__\" --appName \"__MainApp__\" --allow-scripts yes",
     "eavfw-add-ado-to-solution": "dotnet sln __EAVFW__.sln add ./build/ContinueIntegration.csproj",
     "eavfw-add-ado": "npm run eavfw-ado && npm run eavfw-add-ado-to-solution",
     "eavfw-link": "npm link @eavfw/apps @eavfw/next @eavfw/expressions @eavfw/manifest @eavfw/hooks @eavfw/forms @eavfw/utils",
-//#if (isSqlServer)
+//#if (hasSecurityModel && isSqlServer)
     "eavfw-gen-migrations": "dotnet tool run eavfw-manifest sql ./src/__EAVFW__.Models"
-//#elseif (isPostgreSql)
+//#elseif (hasSecurityModel && isPostgreSql)
     "eavfw-gen-migrations": "dotnet tool run eavfw-manifest sql ./src/__EAVFW__.Models --data-source PostgreSql"
-//#else
+//#elseif (hasSecurityModel && isSqlite)
     "eavfw-gen-migrations": "dotnet tool run eavfw-manifest sql ./src/__EAVFW__.Models --data-source Sqlite"
+//#elseif (!hasSecurityModel && isSqlServer)
+    "eavfw-gen-migrations": "dotnet tool run eavfw-manifest sql ./src/__EAVFW__.Models GeneratePermissions false"
+//#elseif (!hasSecurityModel && isPostgreSql)
+    "eavfw-gen-migrations": "dotnet tool run eavfw-manifest sql ./src/__EAVFW__.Models GeneratePermissions false --data-source PostgreSql"
+//#elseif (!hasSecurityModel && isSqlite)
+    "eavfw-gen-migrations": "dotnet tool run eavfw-manifest sql ./src/__EAVFW__.Models GeneratePermissions false --data-source Sqlite"
 //#endif
   },
   "dependencies": {
