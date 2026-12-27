@@ -50,6 +50,6 @@
 <!--#elseif (isSqlite) -->
         <PackageReference Include="EAVFramework.Sqlite" Version="$(EAVFrameworkVersion)" />
 <!--#endif -->
-        <PackageReference Include="EAVFW.Extensions.Infrastructure" Version="2.4.0" />
+        <PackageReference Include="EAVFW.Extensions.Infrastructure" Version="6.0.0" />
     </ItemGroup>
 </Project>

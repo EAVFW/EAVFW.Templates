@@ -3,13 +3,13 @@
   "isRoot": true,
   "tools": {
     "eavfw": {
-      "version": "4.2.0",
+      "version": "6.0.0",
       "commands": [
         "eavfw"
       ]
     },
     "eavfw.extensions.manifest.manifestenrichertool": {
-      "version": "4.2.0",
+      "version": "6.0.0",
       "commands": [
         "eavfw-manifest"
       ]

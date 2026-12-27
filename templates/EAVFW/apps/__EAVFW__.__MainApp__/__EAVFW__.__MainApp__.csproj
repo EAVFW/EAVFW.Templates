@@ -12,7 +12,7 @@
 
 <!--#if (isMicrosoft) -->
     <ItemGroup>
-        <PackageReference Include="EAVFW.Extensions.EasyAuth.MicrosoftEntraId" Version="2.1.0" />
+        <PackageReference Include="EAVFW.Extensions.EasyAuth.MicrosoftEntraId" Version="6.0.0" />
     </ItemGroup>
 <!--#endif -->
  

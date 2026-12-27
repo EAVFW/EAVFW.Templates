@@ -10,14 +10,14 @@
     "type-check": "tsc"
   },
   "dependencies": {
-    "@eavfw/core": "^1.0.0",
-    "@eavfw/manifest": "^1.5.0",
+    "@eavfw/core": "^6.0.0",
+    "@eavfw/manifest": "^6.0.0",
 //#if (isShadcn)
-    "@eavfw/ui-shadcn": "^1.0.0",
+    "@eavfw/ui-shadcn": "^6.0.0",
     "autoprefixer": "^10.4.0",
     "tailwindcss": "^3.4.0",
 //#else
-    "@eavfw/ui-fluent": "^1.0.0",
+    "@eavfw/ui-fluent": "^6.0.0",
     "@fluentui/react-components": "^9.66.3",
     "@fluentui/react-datepicker-compat": "^0.6.3",
 //#endif
@@ -27,7 +27,7 @@
     "swr": "2.2.5"
   },
   "devDependencies": {
-    "@eavfw/eslint-plugin": "^1.0.0",
+    "@eavfw/eslint-plugin": "^6.0.0",
     "@types/node": "^20.0.0",
     "@types/react": "18.2.79",
     "@types/react-dom": "18.2.25",
