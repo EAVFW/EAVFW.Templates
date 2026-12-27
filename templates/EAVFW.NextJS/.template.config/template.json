@@ -1,6 +1,6 @@
 {
   "$schema": "http://json.schemastore.org/template",
-  "author": "Thyge Steffensen",
+  "author": "EAVFW",
   "classifications": [
     "Common",
     "Library"
@@ -31,16 +31,53 @@
       "FileRename": "__MainApp__",
       "isRequired": true
     },
+    "ui": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "What the portal is drawn with",
+      "defaultValue": "shadcn",
+      "choices": [
+        {
+          "choice": "shadcn",
+          "description": "shadcn/ui, with a light and a dark theme"
+        },
+        {
+          "choice": "fluent",
+          "description": "Fluent UI, for an app among the apps of Microsoft 365"
+        }
+      ]
+    },
+    "isShadcn": {
+      "type": "computed",
+      "value": "(ui == \"shadcn\")"
+    },
+    "signIn": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "How users sign in. The server must have the same, so use what dotnet new eavfw got",
+      "defaultValue": "microsoft",
+      "replaces": "__signIn__",
+      "choices": [
+        {
+          "choice": "microsoft",
+          "description": "With a work or school account from Microsoft"
+        },
+        {
+          "choice": "mail",
+          "description": "With a link in a mail"
+        }
+      ]
+    },
     "skipGitCommit": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "If specified, skips initializing git after template generation",
+      "description": "Skips the commit of the new files",
       "defaultValue": "false"
     },
     "skipCertGen": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "If specified, skips generating certificates",
+      "description": "Skips the certificate for https://local-<namespace>-<appname>, which the http launch profile does not need",
       "defaultValue": "false"
     }
   },
@@ -59,41 +96,95 @@
         "**/.idea/**",
         "**/node_modules/**",
         "**/.git/**"
+      ],
+      "modifiers": [
+        {
+          "condition": "(isShadcn)",
+          "exclude": [
+            "**/src/look/fluent.tsx"
+          ],
+          "rename": {
+            "src/look/shadcn.tsx": "src/look.tsx"
+          }
+        },
+        {
+          "condition": "(!isShadcn)",
+          "exclude": [
+            "**/src/look/shadcn.tsx",
+            "**/tailwind.config.js",
+            "**/postcss.config.js"
+          ],
+          "rename": {
+            "src/look/fluent.tsx": "src/look.tsx"
+          }
+        }
       ]
     }
   ],
+  "SpecialCustomOperations": {
+    "**/*.tsx": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "style": "line",
+            "token": "//"
+          }
+        }
+      ]
+    }
+  },
   "postActions": [
     {
       "condition": "(!skipCertGen)",
-      "description": "Manual actions required",
-      "manualInstructions": [
-        {
-          "text": "scripts/gencert.cmd"
-        }
-      ],
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
       "args": {
-        "executable": "scripts/gencert.cmd",
-        "args": ""
+        "executable": "node",
+        "args": "scripts/gencert.js",
+        "redirectStandardOutput": "false",
+        "redirectStandardError": "false"
       },
-      "continueOnError": true
+      "manualInstructions": [
+        {
+          "text": "node scripts/gencert.js"
+        }
+      ],
+      "continueOnError": true,
+      "description": "Make a certificate for local HTTPS, if openssl is there"
     },
     {
       "condition": "(!skipGitCommit)",
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
       "args": {
-        "executable": "cmd",
-        "args": "/c git add . && git commit -m \"feat: Added NextJS\"",
-        "redirectStandardOutput": false,
-        "redirectStandardError": false
+        "executable": "git",
+        "args": "add .",
+        "redirectStandardOutput": "false",
+        "redirectStandardError": "false"
       },
       "manualInstructions": [
         {
-          "text": "git init && git add . && git commit -m \"Your message\""
+          "text": "git add ."
         }
       ],
       "continueOnError": false,
-      "description ": "Initializing GIT respository"
+      "description": "Staging the portal"
+    },
+    {
+      "condition": "(!skipGitCommit)",
+      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
+      "args": {
+        "executable": "git",
+        "args": "commit -m \"feat: Added NextJS\"",
+        "redirectStandardOutput": "false",
+        "redirectStandardError": "false"
+      },
+      "manualInstructions": [
+        {
+          "text": "git commit -m \"feat: Added NextJS\""
+        }
+      ],
+      "continueOnError": false,
+      "description": "Commit the portal"
     }
   ]
 }

@@ -1,11 +1,7 @@
 {
   "compilerOptions": {
-    "target": "es2015",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
+    "target": "es2020",
+    "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -17,34 +13,13 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "preserve",
+    "incremental": true,
     "baseUrl": "./src",
     "paths": {
-      "react": [
-        "./../../../node_modules/@types/react"
-      ],
-      "@/*": [
-        "./*"
-      ],
-      "manifest/generated": [
-        "./../../../src/__EAVFW__.Models/obj/manifest.g.json"
-      ],
-      "manifest/types": [
-        "./manifest.d.ts"
-      ]
-    },
-    "rootDirs": [
-      "src",
-      "framework"
-    ],
-    "experimentalDecorators": true,
-    "incremental": true
+      "react": ["../../../node_modules/@types/react"],
+      "manifest/generated": ["../../../src/__EAVFW__.Models/obj/manifest.g.json"]
+    }
   },
-  "exclude": [
-    "node_modules"
-  ],
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx"
-  ]
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"]
 }

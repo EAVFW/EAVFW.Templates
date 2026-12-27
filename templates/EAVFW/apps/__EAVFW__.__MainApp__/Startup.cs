@@ -14,16 +14,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+#if (hasDocuments)
 using EAVFW.Extensions.Documents;
+#endif
+#if (isMicrosoft)
+using EAVFW.Extensions.EasyAuth.MicrosoftEntraId;
+using EAVFW.Extensions.Infrastructure;
+#endif
 
 using __EAVFW__.__MainApp__.Infrastructure;
 using __EAVFW__.Common;
 using __EAVFW__.Models;
 
-//using EAVFW.Extensions.WorkflowEngine;
-//using Hangfire;
-//using Hangfire.Dashboard;
-//using __EAVFW__.OpenIdConnect;
 namespace __EAVFW__.__MainApp__
 {
     /// <summary>
@@ -40,43 +42,57 @@ namespace __EAVFW__.__MainApp__
 
         public void CustomConfigureServices(IServiceCollection services)
         {
+#if (isMicrosoft)
+            if (!AppEnvironment.IsLocalOrDevelopment())
+                MicrosoftSignInSettings.Demand(Configuration);
 
+#endif
             services.AddSendGridEmailClient();
-            // services.AddOpenIdConnect<DynamicContext>(); /* OpendIDConnecti extension */
 
-            // services.AddDynamicManifest<DataModelProject,Document>(); /* Dynamic Manifest Extension*/
+            // Answer 409 with a reason when the database refuses to save or delete a record, so the portal can show it.
+            services.Configure<EAVFrameworkOptions>(options => options.Endpoints.AnswerSaveFailures = true);
         }
 
         private IEAVFrameworkBuilder ConfigureEAVFW(IEAVFrameworkBuilder builder)
         {
             builder.AddAuthentication(options =>
             {
+#if (hasSecurityModel)
                 options.FindIdentity = async (request) =>
                 {
+                    var email = request.Email?.Trim().ToLowerInvariant();
+                    if (string.IsNullOrEmpty(email))
+                        return null;
+
+                    // In lower case, because not every database ignores case by itself.
                     return await request.ServiceProvider.GetRequiredService<EAVDBContext<DynamicContext>>()
-                        .Set<SystemUser>().Where(e => e.Email == request.Email).Select(c =>  c.Id).FirstOrDefaultAsync();
+                        .Set<SystemUser>().Where(e => e.Email.ToLower() == email).Select(c => (Guid?)c.Id).FirstOrDefaultAsync();
                 };
                 options.FindEmailFromIdentity = async (request) =>
                 {
                     return await request.ServiceProvider.GetRequiredService<EAVDBContext<DynamicContext>>()
                           .Set<SystemUser>().Where(e => e.Id == request.IdentityId).Select(c => c.Email).FirstOrDefaultAsync();
                 };
-               
-            })
-#if (withSecurityModel)
-            .WithEAVSigninTicketStore<DynamicContext,Signin>()
 #else
-         // .WithEAVSigninTicketStore<DynamicContext,Signin>() //Required EAVFW.Extensions.SecurityModel, dotnet eavfw-manifest install EAVFW.Extensions.SecurityModel
+                // Without EAVFW.Extensions.SecurityModel there are no users, so nobody can sign in.
+                options.FindIdentity = _ => Task.FromResult<Guid?>(null);
+                options.FindEmailFromIdentity = _ => Task.FromResult<string>(null);
 #endif
+            })
+#if (hasSecurityModel)
+            .WithEAVSigninTicketStore<DynamicContext,Signin>()
+#endif
+#if (isMicrosoft)
+            // Add .AddPasswordless() to let people sign in with a link in a mail too, and 'mail' in src/settings.ts.
+            .AddMicrosoftSignIn();
+#else
             .AddPasswordless();
+#endif
 
             builder.WithMetrics();
+#if (hasDocuments)
             builder.AddDocumentHashPlugins<DynamicContext, Document>();
-
-
-            //builder.AddWorkFlowEngine<DynamicContext, WorkflowRun>("1b714972-8d0a-4feb-b166-08d93c6ae328",
-            //    (sp, c) => c, !(Configuration.GetValue<bool>("EAVFW_JOBSERVER_ENABLED", false)));
-
+#endif
 
             return builder;
         }
@@ -84,7 +100,7 @@ namespace __EAVFW__.__MainApp__
         public async ValueTask OnAuthenticatedAsync(HttpContext http, ClaimsPrincipal claimsPrincipal, List<Claim> claims, string provider, string handleid)
         {
 
-#if (withSecurityModel)
+#if (hasSecurityModel)
             if (!string.IsNullOrEmpty(handleid))
             {
                 var ctx = http.RequestServices.GetRequiredService<EAVDBContext<DynamicContext>>();
@@ -119,14 +135,17 @@ namespace __EAVFW__.__MainApp__
 
                 }
 
-                await ctx.SaveChangesAsync(__EAVFW__.Common.Constants.SystemAdministratorGroup);
+                var result = await ctx.SaveChangesAsync(__EAVFW__.Common.Constants.SystemAdministratorGroup);
+
+                if (result.Errors.Any())
+                    throw new InvalidOperationException("The sign-in was not saved: " + string.Join(", ", result.Errors.Select(e => e.Error ?? e.Code)));
 
             }
 #endif
         }
         public async ValueTask PopulateAuthenticationClaimsAsync(HttpContext http, ClaimsPrincipal claimsPrincipal, List<Claim> claims, string provider, string handleid)
         {
-#if (withSecurityModel)
+#if (hasSecurityModel)
             if (Guid.TryParse(claimsPrincipal.FindFirstValue("sub"), out var sub))
             {
                 var ctx = http.RequestServices.GetRequiredService<DynamicContext>();
@@ -168,7 +187,8 @@ namespace __EAVFW__.__MainApp__
                 }
 
 
-                if (identity is SystemUser systemuser && !string.IsNullOrEmpty(systemuser.Email))
+                // Signing in with a mail has added the address already.
+                if (identity is SystemUser systemuser && !string.IsNullOrEmpty(systemuser.Email) && !claims.Any(c => c.Type == "email"))
                     claims.Add(new Claim("email", systemuser.Email));
 
 
@@ -227,19 +247,11 @@ namespace __EAVFW__.__MainApp__
 
 
         /// <summary>
-        /// Map Hangfire Dashboard
+        /// Map your own endpoints here
         /// </summary>
         /// <param name="endpoints"></param>
         private void MapEndpoints(IEndpointRouteBuilder endpoints)
         {
-            //endpoints.MapHangfireDashboard(HangfireDashboardPath, new DashboardOptions
-            //{
-            //    Authorization = new List<IDashboardAuthorizationFilter> { }
-            //}).RequireAuthorization(HangfirePolicyName);
-
-          
-          //  endpoints.MapWorkFlowEndpoints<DynamicContext>(true, true);
-
         }
     }
 }

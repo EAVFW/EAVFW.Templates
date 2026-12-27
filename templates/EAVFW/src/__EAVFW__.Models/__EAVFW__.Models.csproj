@@ -5,11 +5,18 @@
         <CompilerGeneratedFilesOutputPath>Generated</CompilerGeneratedFilesOutputPath>
         <CustomizationPrefix>__EAVFW__</CustomizationPrefix>
         <RemoteEAVFramework>$(UseEAVFromNuget)</RemoteEAVFramework>
-        <LocalEAVFrameworkPath>..\..\..\EAVFramework</LocalEAVFrameworkPath>
         <EAVFrameworkSourceGenerator>True</EAVFrameworkSourceGenerator>
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
         <RootNamespace>__EAVFW__.Models</RootNamespace>
         <ManifestPath Condition="$(ManifestPath) == ''">manifest.json</ManifestPath>
+        <!--The kind of database. "dotnet eavfw" reads it to say what to do after a change of the tables-->
+<!--#if (isSqlServer) -->
+        <EAVFWDataSource>SqlServer</EAVFWDataSource>
+<!--#elseif (isPostgreSql) -->
+        <EAVFWDataSource>PostgreSql</EAVFWDataSource>
+<!--#else -->
+        <EAVFWDataSource>Sqlite</EAVFWDataSource>
+<!--#endif -->
     </PropertyGroup>
 
     <ProjectExtensions>
@@ -61,7 +68,8 @@
 
     <ItemGroup Condition="$(RemoteEAVFramework) != 'false'">
         <PackageReference Include="EAVFramework" Version="$(EAVFrameworkVersion)" />
-        <PackageReference OutputItemType="Analyzer" ReferenceOutputAssembly="false" Include="EAVFramework.SourceGenerator" Version="$(EAVFrameworkVersion)" />
+        <!--It also has rules for your C# code. PrivateAssets="none" lets them reach the projects that use this one-->
+        <PackageReference OutputItemType="Analyzer" ReferenceOutputAssembly="false" Include="EAVFramework.SourceGenerator" Version="$(EAVFrameworkVersion)" PrivateAssets="none" />
     </ItemGroup>
 
 

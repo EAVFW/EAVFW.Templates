@@ -1,8 +1,6 @@
 {
+  "$schema": "./manifest.schema.json",
   "version": "1.0.0",
-  "config": {
-    "SVG_LOGO_PATH": "/logo.svg"
-  },
   "apps": {
     "DefaultApp": { "title": "__EAVFW__" }
   },
@@ -13,6 +11,14 @@
      
   },
   "entities": {
-    
+//#if (!hasSecurityModel)
+    "Customer": {
+      "pluralName": "Customers",
+      "sitemap": { "app": "DefaultApp", "area": "Sales", "group": "Customers" },
+      "attributes": {
+        "Name": { "isPrimaryField": true, "type": { "type": "Text", "maxLength": 100 } }
+      }
+    }
+//#endif
   }
 }

@@ -1,3 +1,5 @@
+Run `node scripts/gencert.js` from the root of the repository to make the files. This page has the commands behind it, and how to trust them.
+
 # How to create an HTTPS certificate for localhost domains
 
 This focuses on generating the certificates for loading local virtual hosts hosted on your computer, for development only.

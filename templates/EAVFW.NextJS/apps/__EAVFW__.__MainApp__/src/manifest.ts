@@ -1,4 +1,5 @@
-import gen from "manifest/generated";
-import { ManifestDefinition, ManifestWithExpressions } from "@eavfw/manifest"
- 
-export default (gen as ManifestWithExpressions) as any as ManifestDefinition
+import { readManifest } from '@eavfw/core';
+import json from 'manifest/generated';
+
+/** The complete manifest, which `dotnet eavfw generate` makes from `manifest.json`. */
+export const manifest = readManifest(json);

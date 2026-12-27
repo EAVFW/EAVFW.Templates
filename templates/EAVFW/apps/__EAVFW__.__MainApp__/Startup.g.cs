@@ -5,6 +5,11 @@ using System.Net;
 using __EAVFW__.Common;
 using __EAVFW__.Models;
 using EAVFramework;
+#if (isPostgreSql)
+using EAVFramework.DataSources.PostgreSql;
+#elseif (isSqlite)
+using EAVFramework.DataSources.Sqlite;
+#endif
 using EAVFramework.Hosting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -30,9 +35,11 @@ using Microsoft.Extensions.Options;
 using Microsoft.OData.UriParser;
 using System.Globalization;
 using System.Threading;
+#if (hasConfiguration)
 using EAVFW.Extensions.Configuration;
+#endif
 using System.IdentityModel.Tokens.Jwt;
-#if (withSecurityModel)
+#if (hasSecurityModel)
 using EAVFW.Extensions.SecurityModel;
 #endif
 
@@ -80,7 +87,7 @@ namespace __EAVFW__.__MainApp__
 
             services.AddScoped(sp =>
             {
-                var o = new ODataOptions();
+                var o = new Microsoft.AspNetCore.OData.ODataOptions();
                 o.AddRouteComponents("/api/", sp.GetRequiredService<IMigrationManager>().Model, services => services.AddSingleton<ODataUriResolver>());
                 return Options.Create(o);
             });
@@ -102,7 +109,7 @@ namespace __EAVFW__.__MainApp__
                 o.DTOAssembly = typeof(__EAVFW__.Models.Constants).Assembly;
                
                 o.DTOBaseClasses = new Type[] {
-                #if(withSecurityModel)
+                #if(hasSecurityModel)
                      typeof(BaseOwnerEntity<Identity>), 
                      typeof(BaseIdEntity<Identity>) 
                 #endif
@@ -116,11 +123,17 @@ namespace __EAVFW__.__MainApp__
                 var config = sp.GetService<IConfiguration>();
                 var connStr = config.GetValue<string>("ConnectionStrings:ApplicationDb");
                 var dbSchema = config.GetValue<string>("DBSchema");
+#if (isSqlServer)
                 optionsBuilder.UseSqlServer(connStr ?? "empty",
                     x => x.MigrationsHistoryTable("__MigrationsHistory", dbSchema ?? "__databaseSchema__").EnableRetryOnFailure()
                         .CommandTimeout(180));
 
                 optionsBuilder.UseInternalServiceProvider(sp);
+#elseif (isPostgreSql)
+                optionsBuilder.UseEAVPostgreSql(connStr, dbSchema ?? "__databaseSchema__");
+#else
+                optionsBuilder.UseEAVSqlite(connStr, dbSchema ?? "__databaseSchema__");
+#endif
                 optionsBuilder.EnableSensitiveDataLogging();
                 optionsBuilder.EnableDetailedErrors();
             });
@@ -128,6 +141,7 @@ namespace __EAVFW__.__MainApp__
 
             var eav = ConfigureEAVFW(services.AddEAVFramework<DynamicContext>(o => {
                 o.RoutePrefix = "/api";
+                o.SystemAdministratorIdentity = Common.Constants.SystemAdministratorGroup;
 
                 o.Authentication.OnAuthenticatedAsync = OnAuthenticatedAsync;
                 o.Authentication.PopulateAuthenticationClaimsAsync = PopulateAuthenticationClaimsAsync;
@@ -136,7 +150,7 @@ namespace __EAVFW__.__MainApp__
                 .WithPluginsDiscovery<PluginConfiguration>()
                 .WithDatabaseHealthCheck<DynamicContext>());
 
-#if (withSecurityModel)
+#if (hasSecurityModel)
             eav.WithAuditFieldsPlugins<DynamicContext, Identity>()
                 .WithPermissionBasedAuthorization<DynamicContext, Identity, Permission, SecurityRole, SecurityRolePermission, SecurityRoleAssignment, SecurityGroup, SecurityGroupMember, RecordShare>();
 #endif
@@ -150,7 +164,7 @@ namespace __EAVFW__.__MainApp__
             services.AddAuthorization();
 
             services.AddAuthentication();
-#if (withConfiguration)
+#if (hasConfiguration)
             services.AddServerWatchDog<DynamicContext, Server>(Common.Constants.SystemAdministratorGroup);
 #endif
         }
@@ -161,8 +175,10 @@ namespace __EAVFW__.__MainApp__
 
             if (env.IsLocalOrDevelopment())
             {
+                var corsOrigins = (Configuration.GetValue<string>("EAVFW_CORS_ORIGINS") ?? "https://localhost:3000")
+                    .Split(';', StringSplitOptions.RemoveEmptyEntries);
                 app.UseCors(o =>
-                    o.WithOrigins("https://localhost:3000").AllowAnyHeader().AllowAnyMethod().AllowCredentials());
+                    o.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials());
                 app.UseForwardedHeaders();
                 app.UseDeveloperExceptionPage();
             }
@@ -191,7 +207,8 @@ namespace __EAVFW__.__MainApp__
                 config.MapHealthChecks("/.well-known/live", new HealthCheckOptions { Predicate = _ => false })
                     .WithMetadata(new AllowAnonymousAttribute());
                 config.MapHealthChecks("/.well-known/ready").WithMetadata(new AllowAnonymousAttribute());
-#if (withSecurityModel)                
+                config.MapDefaultEndpoints();
+#if (hasSecurityModel)                
                 config.MapEAVFrameworkRoutes<DynamicContext>();
 #else
                 config.MapEAVFrameworkRoutes<DynamicContext>(false);

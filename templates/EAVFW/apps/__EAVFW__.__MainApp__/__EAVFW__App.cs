@@ -14,6 +14,7 @@ namespace __EAVFW__.__MainApp__
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
+             .AddServiceDefaults()
              .ConfigureServices(services =>
              {
                  services.Configure<HostOptions>(hostOptions =>

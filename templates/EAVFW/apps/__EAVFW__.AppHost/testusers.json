@@ -1,0 +1,5 @@
+[
+  { "name": "__userName__", "email": "__userEmail__", "jobTitle": "Developer", "roles": ["System Administrator"] },
+  { "name": "Alex Example", "email": "alex@example.test", "jobTitle": "Administrator", "roles": ["System Administrator"] },
+  { "name": "Sam Example", "email": "sam@example.test", "jobTitle": "Colleague without a role", "roles": [] }
+]
